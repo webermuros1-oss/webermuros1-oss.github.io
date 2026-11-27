@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { games, more, profile, projects, skills, type Lang, type Project } from './data'
+import { games, integrations, more, profile, projects, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
 
 export default function App() {
@@ -20,11 +20,12 @@ export default function App() {
           <SectionHead title={t.projectsTitle} lead={t.projectsLead} />
           <div className="projects">
             {projects.map((p, i) => (
-              <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i === 0} />
+              <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i < 2 || (i === projects.length - 1 && (projects.length - 2) % 2 === 1)} />
             ))}
           </div>
           <MoreOnGitHub lang={lang} t={t} />
         </section>
+        <Integrations lang={lang} t={t} />
         <section id="juegos" className="section">
           <SectionHead title={t.gamesTitle} lead={t.gamesLead} />
           <div className="projects">
@@ -54,6 +55,7 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
       </a>
       <nav className="nav">
         <a href="#proyectos">{t.navProjects}</a>
+        <a href="#integraciones">{t.navStack}</a>
         <a href="#juegos">{t.navGames}</a>
         <a href="#experiencia">{t.navExperience}</a>
         <a href="#tecnologias">{t.navSkills}</a>
@@ -78,7 +80,7 @@ function Hero({ t }: { t: Strings }) {
         <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
       </div>
       <ul className="hero-stack">
-        {['Java', 'Spring Boot', 'React', 'TypeScript', 'MySQL', 'TDD'].map((s) => <li key={s}>{s}</li>)}
+        {['Java', 'Spring Boot', 'Node.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'IA'].map((s) => <li key={s}>{s}</li>)}
       </ul>
     </section>
   )
@@ -151,6 +153,30 @@ function MoreOnGitHub({ lang, t }: { lang: Lang; t: Strings }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
+  return (
+    <section id="integraciones" className="section">
+      <SectionHead title={t.stackTitle} lead={t.stackLead} />
+      <div className="integrations">
+        {integrations.map((g) => (
+          <div key={g.group.es} className="int-group">
+            <h3>{g.group[lang]}</h3>
+            <ul>
+              {g.items.map((it) => (
+                <li key={it.name}>
+                  <strong>{it.name}</strong>
+                  <span>{it.role[lang]}</span>
+                  <em>{it.where}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 

@@ -14,6 +14,7 @@ W, H = 1200, 750
 
 # salida: (origen, móvil)
 SOURCES = {
+    "ponteben": (os.path.join(ROOT, ".shots", "ponteben.png"), False),
     "lumen-dashboard": (r"D:\lumen-cinema\docs\capturas\dashboard.png", False),
     "lumen-taquilla": (r"D:\lumen-cinema\docs\capturas\taquilla.png", False),
     "lumen-caja": (r"D:\lumen-cinema\docs\capturas\caja.png", False),

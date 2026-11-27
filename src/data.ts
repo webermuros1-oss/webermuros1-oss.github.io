@@ -27,6 +27,25 @@ export const profile = {
 
 export const projects: Project[] = [
   {
+    id: 'ponteben',
+    title: 'PonteBen',
+    kind: { es: 'Aplicación full stack en producción', en: 'Full stack app in production' },
+    summary: {
+      es: 'Gestión de una clínica de fisioterapia, osteopatía y masaje: panel para los profesionales y portal de reservas para los pacientes, desplegada y en uso.',
+      en: 'Management app for a physiotherapy, osteopathy and massage clinic: a panel for practitioners and a booking portal for patients, deployed and in use.',
+    },
+    points: [
+      { es: 'Base de datos PostgreSQL en Supabase con Row Level Security en todas las tablas; 14 modelos con Prisma.', en: 'PostgreSQL on Supabase with Row Level Security on every table; 14 models with Prisma.' },
+      { es: 'Acceso con contraseña, Google y enlace mágico por email; emails transaccionales con Brevo y notificaciones push (Web Push).', en: 'Sign-in with password, Google and email magic link; transactional email with Brevo and push notifications (Web Push).' },
+      { es: 'Desplegada en Render y Vercel con variables de entorno por servicio, rate limiting, Helmet y UptimeRobot para mantenerla despierta.', en: 'Deployed on Render and Vercel with per-service environment variables, rate limiting, Helmet and UptimeRobot to keep it awake.' },
+      { es: 'Agenda, historial clínico, rutinas de ejercicios, progreso del dolor, inventario y pagos; 48 tests de la API con Vitest y Supertest.', en: 'Calendar, clinical history, exercise routines, pain progress, stock and payments; 48 API tests with Vitest and Supertest.' },
+    ],
+    stack: ['Supabase', 'PostgreSQL', 'Prisma', 'Node.js', 'Express', 'React', 'Vite', 'Render', 'Vercel', 'Brevo', 'Web Push', 'Google OAuth', 'Vitest'],
+    images: ['ponteben'],
+    demo: 'https://ponteben-fisio.onrender.com',
+    privateCode: true,
+  },
+  {
     id: 'lumen',
     title: 'Lumen Cinema',
     kind: { es: 'Aplicación full stack', en: 'Full stack application' },
@@ -210,10 +229,12 @@ export const games: Project[] = [
 ]
 
 export const skills: { area: Text; items: string[] }[] = [
-  { area: { es: 'Backend', en: 'Backend' }, items: ['Java 21', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'Maven', 'MySQL', 'API REST', 'Arquitectura hexagonal'] },
+  { area: { es: 'Backend', en: 'Backend' }, items: ['Java 21', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'Node.js', 'Express', 'API REST', 'Arquitectura hexagonal'] },
+  { area: { es: 'Datos', en: 'Data' }, items: ['Supabase', 'PostgreSQL', 'MySQL', 'Prisma', 'SQLite', 'Row Level Security'] },
   { area: { es: 'Frontend', en: 'Frontend' }, items: ['React 19', 'TypeScript', 'JavaScript', 'Vite', 'Tailwind', 'HTML5', 'CSS3', 'PWA', 'Electron'] },
   { area: { es: 'Calidad', en: 'Quality' }, items: ['JUnit 5', 'Mockito', 'Vitest', 'TDD', 'SOLID', 'Code review'] },
-  { area: { es: 'Herramientas', en: 'Tools' }, items: ['Git', 'GitHub Actions', 'Postman', 'IntelliJ IDEA', 'VS Code', 'Vercel', 'Cloudinary'] },
+  { area: { es: 'Despliegue y servicios', en: 'Deployment and services' }, items: ['Render', 'Vercel', 'GitHub Actions', 'Cloudinary', 'Brevo', 'Web Push', 'Google OAuth', 'UptimeRobot'] },
+  { area: { es: 'Herramientas', en: 'Tools' }, items: ['Git', 'Postman', 'IntelliJ IDEA', 'VS Code', 'Claude Code'] },
   { area: { es: 'Además', en: 'Also' }, items: ['Godot 4', 'Blender + Python', 'APIs de IA (Groq, Claude, Gemini)', 'Web Audio', 'Web Speech'] },
 ]
 
@@ -223,4 +244,50 @@ export const more: { title: string; url: string; text: Text }[] = [
   { title: 'calculator-test', url: GH + 'calculator-test', text: { es: 'Calculadora con TDD y principios SOLID.', en: 'Calculator with TDD and SOLID principles.' } },
   { title: 'Hospital-Java', url: GH + 'Hospital-Java', text: { es: 'Herencia, interfaces y polimorfismo.', en: 'Inheritance, interfaces and polymorphism.' } },
   { title: 'library-backend', url: GH + 'library-backend', text: { es: 'CRUD de autores y libros.', en: 'Authors and books CRUD.' } },
+]
+
+export interface Integration {
+  name: string
+  role: Text
+  where: string
+}
+
+/** Servicios que he conectado en proyectos reales, y dónde. */
+export const integrations: { group: Text; items: Integration[] }[] = [
+  {
+    group: { es: 'Datos y backend', en: 'Data and backend' },
+    items: [
+      { name: 'Supabase', role: { es: 'PostgreSQL gestionado con Row Level Security', en: 'Managed PostgreSQL with Row Level Security' }, where: 'PonteBen' },
+      { name: 'Prisma', role: { es: 'Modelos, migraciones y datos de prueba', en: 'Models, migrations and seed data' }, where: 'PonteBen' },
+      { name: 'Spring Boot + MySQL', role: { es: 'APIs REST con JPA, seguridad y tests', en: 'REST APIs with JPA, security and tests' }, where: 'Lumen Cinema · Gym API' },
+      { name: 'Cloudinary', role: { es: 'Subida y entrega de imágenes', en: 'Image upload and delivery' }, where: 'Gym API' },
+    ],
+  },
+  {
+    group: { es: 'IA', en: 'AI' },
+    items: [
+      { name: 'Groq · Llama 3.1', role: { es: 'Conversación con prompts por perfil', en: 'Conversation with profile-based prompts' }, where: 'EntrevistaCV · AppParlare' },
+      { name: 'Gemini + Google Search', role: { es: 'Investigar una empresa real antes de una entrevista', en: 'Researching a real company before an interview' }, where: 'AppEntrevistasCV' },
+      { name: 'Web Speech API', role: { es: 'Voz a texto y texto a voz en el navegador', en: 'Speech-to-text and text-to-speech in the browser' }, where: 'EntrevistaCV · AppParlare' },
+    ],
+  },
+  {
+    group: { es: 'Usuarios y avisos', en: 'Users and notifications' },
+    items: [
+      { name: 'Google OAuth', role: { es: 'Inicio de sesión con Google', en: 'Sign in with Google' }, where: 'PonteBen' },
+      { name: 'Magic link + JWT', role: { es: 'Acceso sin contraseña por email', en: 'Passwordless email sign-in' }, where: 'PonteBen' },
+      { name: 'Brevo', role: { es: 'Emails transaccionales y recordatorios', en: 'Transactional email and reminders' }, where: 'PonteBen' },
+      { name: 'Web Push (VAPID)', role: { es: 'Notificaciones en el móvil y el escritorio', en: 'Notifications on phone and desktop' }, where: 'PonteBen' },
+    ],
+  },
+  {
+    group: { es: 'Despliegue', en: 'Deployment' },
+    items: [
+      { name: 'Render', role: { es: 'API y web en producción', en: 'API and web in production' }, where: 'PonteBen' },
+      { name: 'Vercel', role: { es: 'Frontends y demos con previsualización', en: 'Frontends and demos with previews' }, where: 'EntrevistaCV · AppParlare · moreGames' },
+      { name: 'GitHub Actions + Pages', role: { es: 'Integración continua y publicación', en: 'Continuous integration and publishing' }, where: 'Terra de Meigas · este portafolio' },
+      { name: 'Variables de entorno', role: { es: 'Claves y URLs por entorno, nunca en el código', en: 'Keys and URLs per environment, never in the code' }, where: 'PonteBen · todos' },
+      { name: 'UptimeRobot', role: { es: 'Monitorización y servidor siempre despierto', en: 'Monitoring and keeping the server awake' }, where: 'PonteBen' },
+    ],
+  },
 ]
