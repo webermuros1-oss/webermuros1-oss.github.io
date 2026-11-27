@@ -378,8 +378,13 @@ export default function Radar({ targets, onReadout, onSelect }: Props) {
       onReadout({ brg: `${brg.toFixed(1).padStart(5, '0')}°`, rng: `${nm.toFixed(2)} NM`, lat: fmtLat(lat), lon: fmtLon(lon) })
     }
 
+    // «Sin animaciones»: la escena se queda quieta (ya encendida), pero sigue el ratón.
+    let frozen = -1
     const frame = (now: number) => {
-      const t = (now - start) / 1000
+      const calm = document.documentElement.classList.contains('calm')
+      if (calm && frozen < 0) frozen = Math.max((now - start) / 1000, 6)
+      if (!calm) frozen = -1
+      const t = calm ? frozen : (now - start) / 1000
       drawChart(t)
       drawRadar(t, t)
       drawCursor()

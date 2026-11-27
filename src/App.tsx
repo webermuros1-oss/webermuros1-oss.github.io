@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { games, integrations, profile, projects, radarTargets, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
+import Access from './Access'
 import Flags from './Flags'
 import Passage from './Passage'
 import Radar from './Radar'
+import Tour from './Tour'
 
 const YEAR = new Date().getFullYear()
 
@@ -49,6 +51,7 @@ export default function App() {
         <span>© {YEAR} {profile.name}</span>
         <span>{t.footer}</span>
       </footer>
+      <Tour lang={lang} />
     </>
   )
 }
@@ -67,6 +70,7 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
         <a href="#bitacora">{t.navLog}</a>
         <a href="#contacto">{t.navContact}</a>
       </nav>
+      <Access lang={t.switchLang === 'EN' ? 'es' : 'en'} />
       <button className="lang" onClick={onToggle} aria-label={t.switchLangLabel}>{t.switchLang}</button>
     </header>
   )
