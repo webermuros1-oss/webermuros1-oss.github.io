@@ -91,7 +91,7 @@ export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, qualit
         // Espuma donde el fondo casi toca la superficie.
         float foam = smoothstep(0.07, 0.0, depth) * (0.55 + 0.45 * sin(uTime * 2.0 + vWorld.x * 2.0 + vWorld.z * 1.4));
         col = mix(col, vec3(0.9, 0.94, 0.95), foam * 0.45);
-        float alpha = mix(0.55, 0.96, smoothstep(0.0, 0.6, depth));
+        float alpha = mix(0.55, 1.0, smoothstep(0.0, 0.6, depth));
         gl_FragColor = vec4(col, alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
