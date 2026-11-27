@@ -3,6 +3,8 @@ import { games, integrations, profile, projects, skills, type Lang, type Project
 import { initialLang, strings, type Strings } from './i18n'
 import Ocean from './Ocean'
 
+const YEAR = new Date().getFullYear()
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const t = strings[lang]
