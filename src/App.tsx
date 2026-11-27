@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { games, integrations, more, profile, projects, skills, type Lang, type Project } from './data'
+import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
 
 export default function App() {
@@ -20,10 +20,9 @@ export default function App() {
           <SectionHead title={t.projectsTitle} lead={t.projectsLead} />
           <div className="projects">
             {projects.map((p, i) => (
-              <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i < 2 || (i === projects.length - 1 && (projects.length - 2) % 2 === 1)} />
+              <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i < 2} wide={i >= 2 && i === projects.length - 1 && (projects.length - 2) % 2 === 1} />
             ))}
           </div>
-          <MoreOnGitHub lang={lang} t={t} />
         </section>
         <Integrations lang={lang} t={t} />
         <section id="juegos" className="section">
@@ -95,12 +94,14 @@ function SectionHead({ title, lead }: { title: string; lead?: string }) {
   )
 }
 
-function ProjectCard({ p, lang, t, featured }: { p: Project; lang: Lang; t: Strings; featured?: boolean }) {
+function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t: Strings; featured?: boolean; wide?: boolean }) {
   const [shown, setShown] = useState(0)
+  const hasMedia = p.images.length > 0
+  const cls = 'card' + (featured && hasMedia ? ' featured' : '') + (wide || (featured && !hasMedia) ? ' wide' : '') + (hasMedia ? '' : ' text-only')
   return (
-    <article className={'card' + (featured ? ' featured' : '')}>
+    <article className={cls}>
+      {hasMedia && (
       <div className="media">
-        {p.images.length > 0 ? (
           <>
             <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
             {p.images.length > 1 && (
@@ -113,13 +114,8 @@ function ProjectCard({ p, lang, t, featured }: { p: Project; lang: Lang; t: Stri
               </div>
             )}
           </>
-        ) : (
-          <pre className="terminal" aria-hidden="true">
-            <span className="term-bar"><i /><i /><i /></span>
-            {(p.placeholder ?? []).join('\n')}
-          </pre>
-        )}
       </div>
+      )}
       <div className="body">
         <p className="kind">{p.kind[lang]}</p>
         <h3>{p.title}</h3>
@@ -137,22 +133,6 @@ function ProjectCard({ p, lang, t, featured }: { p: Project; lang: Lang; t: Stri
         </div>
       </div>
     </article>
-  )
-}
-
-function MoreOnGitHub({ lang, t }: { lang: Lang; t: Strings }) {
-  return (
-    <div className="more">
-      <h3>{t.moreTitle}</h3>
-      <ul>
-        {more.map((m) => (
-          <li key={m.url}>
-            <a href={m.url} target="_blank" rel="noreferrer">{m.title}</a>
-            <span>{m.text[lang]}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 

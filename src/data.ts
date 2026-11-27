@@ -9,8 +9,6 @@ export interface Project {
   points: Text[]
   stack: string[]
   images: string[]
-  /** Sin capturas: un panel con unas líneas que cuentan qué hace. */
-  placeholder?: string[]
   repo?: string
   demo?: string
   privateCode?: boolean
@@ -42,7 +40,6 @@ export const projects: Project[] = [
     ],
     stack: ['Supabase', 'PostgreSQL', 'Prisma', 'Node.js', 'Express', 'React', 'Vite', 'Render', 'Vercel', 'Brevo', 'Web Push', 'Google OAuth', 'Vitest'],
     images: ['ponteben'],
-    demo: 'https://ponteben-fisio.onrender.com',
     privateCode: true,
   },
   {
@@ -76,14 +73,7 @@ export const projects: Project[] = [
       { es: 'App Android en Kotlin que envía el latido y el SOS; panel web para la familia.', en: 'Kotlin Android app that sends the heartbeat and SOS; web panel for the family.' },
     ],
     stack: ['Java 21', 'Spring Boot 4', 'Arquitectura hexagonal', 'React', 'Kotlin', 'Android', 'H2 / MySQL'],
-    images: [],
-    placeholder: [
-      '08:00  latido recibido · ok',
-      '10:15  sin actividad 2 h',
-      '10:15  nivel 1 → aviso a Ana',
-      '10:45  nivel 2 → aviso a Pedro',
-      '10:52  Pedro: «voy para allá» ✓',
-    ],
+    images: ['familia-panel', 'familia-incidencia'],
     privateCode: true,
   },
   {
@@ -119,7 +109,6 @@ export const projects: Project[] = [
     ],
     stack: ['Electron', 'React', 'TypeScript', 'Vite', 'serialport', 'SQLite'],
     images: [],
-    placeholder: ['> ATZ', 'ELM327 v1.5', '> 01 0C', '41 0C 1A F8  → 1726 rpm', '> 03', 'P0420  catalizador · banco 1'],
     repo: GH + 'OBDII-web',
   },
   {
@@ -187,7 +176,6 @@ export const projects: Project[] = [
     ],
     stack: ['Java 21', 'Spring Boot 3', 'Spring Data JPA', 'MySQL', 'Cloudinary', 'Lombok'],
     images: [],
-    placeholder: ['POST /api/activities', '{ "name": "Spinning", "trainerId": 3 }', '201 Created', 'GET /api/users/12/enrolments', '200 OK · 3 actividades'],
     repo: GH + 'Gym',
   },
 ]
@@ -238,13 +226,6 @@ export const skills: { area: Text; items: string[] }[] = [
   { area: { es: 'Además', en: 'Also' }, items: ['Godot 4', 'Blender + Python', 'APIs de IA (Groq, Claude, Gemini)', 'Web Audio', 'Web Speech'] },
 ]
 
-export const more: { title: string; url: string; text: Text }[] = [
-  { title: 'Videoclub Escena del Crimen', url: GH + 'EscenaDelCRimenVideoclubBackendFinal', text: { es: 'API REST con Spring Boot y MySQL para el catálogo de un videoclub.', en: 'Spring Boot and MySQL REST API for a video store catalogue.' } },
-  { title: 'FizzBuzz-TDD', url: GH + 'FizzBuzz-TDD', text: { es: 'Kata clásica con TDD y JUnit 5.', en: 'Classic kata with TDD and JUnit 5.' } },
-  { title: 'calculator-test', url: GH + 'calculator-test', text: { es: 'Calculadora con TDD y principios SOLID.', en: 'Calculator with TDD and SOLID principles.' } },
-  { title: 'Hospital-Java', url: GH + 'Hospital-Java', text: { es: 'Herencia, interfaces y polimorfismo.', en: 'Inheritance, interfaces and polymorphism.' } },
-  { title: 'library-backend', url: GH + 'library-backend', text: { es: 'CRUD de autores y libros.', en: 'Authors and books CRUD.' } },
-]
 
 export interface Integration {
   name: string
