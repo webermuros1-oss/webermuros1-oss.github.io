@@ -31,8 +31,8 @@ export const STOPS: Stop[] = [
     route: [[-8.33, 43.53]],
     title: { es: 'Benvida a bordo', en: 'Welcome aboard' },
     text: {
-      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Tengo ocho patas, así que te enseño ocho sitios de Galicia y, en cada uno, una parte del trabajo de Heber. Salimos de Ferrol, ciudad de barcos. Heber también viene del mar: trabajó en la marina mercante. Hoy es desarrollador full stack.',
-      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I have eight legs, so I’ll show you eight places in Galicia, and in each one, a part of Heber’s work. We set off from Ferrol, a town of ships. Heber also comes from the sea and worked in the merchant navy. Today, Heber is a full stack developer.',
+      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Tengo ocho patas, así que te enseño ocho sitios de Galicia y, en cada uno, una parte del trabajo de Heber. Salimos de Ferrol, ciudad de barcos. Heber también viene del mar: fue mecánico naval en la marina mercante, en la sala de máquinas. Hoy es desarrollador full stack.',
+      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I have eight legs, so I’ll show you eight places in Galicia, and in each one, a part of Heber’s work. We set off from Ferrol, a town of ships. Heber also comes from the sea: a marine engineer in the merchant navy, working in the engine room. Today, Heber is a full stack developer.',
     },
   },
   {
@@ -55,8 +55,8 @@ export const STOPS: Stop[] = [
     route: [[-8.42, 43.425], [-8.5, 43.4], [-8.56, 43.355]],
     title: { es: 'Diario de a bordo', en: 'Logbook' },
     text: {
-      es: 'Llegamos a Arteixo, donde Inditex tiene su sede. El camino de Heber: primero el mar, luego un curso intensivo de programación, y ahora hace prácticas en Inditex como desarrollador full stack.',
-      en: 'We arrive in Arteixo, home of Inditex. Heber’s journey: first the sea, then an intensive coding course, and now an internship at Inditex as a full stack developer.',
+      es: 'Llegamos a Arteixo, donde Inditex tiene su sede. El camino de Heber: primero el mar, como mecánico naval; luego un curso intensivo de programación, y ahora hace prácticas en Inditex como desarrollador full stack.',
+      en: 'We arrive in Arteixo, home of Inditex. Heber’s journey: first the sea, as a marine engineer; then an intensive coding course, and now an internship at Inditex as a full stack developer.',
     },
   },
   {
