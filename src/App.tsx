@@ -42,7 +42,7 @@ export default function App() {
         <Contact t={t} />
       </main>
       <footer className="footer">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span>© {YEAR} {profile.name}</span>
         <span>{t.footer}</span>
       </footer>
     </>
