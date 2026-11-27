@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
+import Ocean from './Ocean'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
@@ -13,11 +14,13 @@ export default function App() {
 
   return (
     <>
+      <Ocean />
       <Header t={t} onToggle={() => setLang(lang === 'es' ? 'en' : 'es')} />
       <main>
         <Hero t={t} />
+        <Roots t={t} />
         <section id="proyectos" className="section">
-          <SectionHead title={t.projectsTitle} lead={t.projectsLead} />
+          <SectionHead n="02" label={t.projectsLabel} title={t.projectsTitle} lead={t.projectsLead} />
           <div className="projects">
             {projects.map((p, i) => (
               <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i < 2} wide={i >= 2 && i === projects.length - 1 && (projects.length - 2) % 2 === 1} />
@@ -25,15 +28,16 @@ export default function App() {
           </div>
         </section>
         <Integrations lang={lang} t={t} />
+        <Crew t={t} />
         <section id="juegos" className="section">
-          <SectionHead title={t.gamesTitle} lead={t.gamesLead} />
+          <SectionHead n="05" label={t.gamesLabel} title={t.gamesTitle} lead={t.gamesLead} />
           <div className="projects">
             {games.map((p) => (
               <ProjectCard key={p.id} p={p} lang={lang} t={t} featured />
             ))}
           </div>
         </section>
-        <Experience t={t} />
+        <Logbook t={t} />
         <Skills lang={lang} t={t} />
         <Contact t={t} />
       </main>
@@ -49,18 +53,17 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
   return (
     <header className="header">
       <a href="#top" className="brand" aria-label={profile.name}>
-        <span className="brand-mark">H</span>
+        <WheelIcon />
         <span className="brand-name">Heber Paris</span>
       </a>
       <nav className="nav">
         <a href="#proyectos">{t.navProjects}</a>
         <a href="#integraciones">{t.navStack}</a>
         <a href="#juegos">{t.navGames}</a>
-        <a href="#experiencia">{t.navExperience}</a>
-        <a href="#tecnologias">{t.navSkills}</a>
+        <a href="#bitacora">{t.navLog}</a>
         <a href="#contacto">{t.navContact}</a>
       </nav>
-      <button className="lang" onClick={onToggle}>{t.switchLang}</button>
+      <button className="lang" onClick={onToggle} aria-label={t.switchLangLabel}>{t.switchLang}</button>
     </header>
   )
 }
@@ -68,29 +71,57 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
 function Hero({ t }: { t: Strings }) {
   return (
     <section id="top" className="hero">
-      <p className="eyebrow">{t.role}</p>
-      <h1>{profile.name}</h1>
-      <p className="lead">{t.heroLead}</p>
-      <p className="now"><span className="dot" />{t.heroNow}</p>
-      <div className="actions">
-        <a className="btn primary" href="#proyectos">{t.seeProjects}</a>
-        <a className="btn" href="#contacto">{t.contactMe}</a>
-        <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
-        <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+      <div className="hero-inner">
+        <p className="eyebrow">{t.role}</p>
+        <h1>
+          {t.heroTitle1}
+          <br />
+          {t.heroTitle2a}<em>{t.heroTitle2b}</em>{t.heroTitle2c}
+        </h1>
+        <p className="lead">{t.heroLead}</p>
+        <p className="now"><span className="dot" />{t.heroNow}</p>
+        <div className="actions">
+          <a className="btn primary" href="#proyectos">{t.seeProjects} ↓</a>
+          <a className="btn" href="#contacto">{t.contactMe}</a>
+          <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+          <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+        </div>
       </div>
-      <ul className="hero-stack">
-        {['Java', 'Spring Boot', 'Node.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'IA'].map((s) => <li key={s}>{s}</li>)}
-      </ul>
+      <dl className="hud" aria-label="HUD">
+        <div><dt>{t.hudCourse}</dt><dd>{t.hudCourseValue}</dd></div>
+        <div><dt>{t.hudSpeed}</dt><dd>{t.hudSpeedValue}</dd></div>
+        <div><dt>{t.hudCargo}</dt><dd>Java · Spring · Node · React · Supabase · IA</dd></div>
+      </dl>
+      <a className="scroll-cue" href="#raices">{t.scroll} <span>↓</span></a>
     </section>
   )
 }
 
-function SectionHead({ title, lead }: { title: string; lead?: string }) {
+function SectionHead({ n, label, title, lead }: { n: string; label: string; title: string; lead?: string }) {
   return (
     <div className="section-head">
+      <p className="label"><span>{n}</span> {label}</p>
       <h2>{title}</h2>
-      {lead && <p>{lead}</p>}
+      {lead && <p className="section-lead">{lead}</p>}
     </div>
+  )
+}
+
+function Roots({ t }: { t: Strings }) {
+  return (
+    <section id="raices" className="section roots">
+      <SectionHead n="01" label={t.rootsLabel} title={t.rootsTitle} />
+      <div className="roots-grid">
+        <div className="roots-text">
+          {t.rootsText.map((p) => <p key={p}>{p}</p>)}
+        </div>
+        <dl className="roots-facts">
+          {t.rootsFacts.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
   )
 }
 
@@ -101,20 +132,18 @@ function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t
   return (
     <article className={cls}>
       {hasMedia && (
-      <div className="media">
-          <>
-            <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
-            {p.images.length > 1 && (
-              <div className="thumbs">
-                {p.images.map((img, i) => (
-                  <button key={img} className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`${t.gallery} ${i + 1}`}>
-                    <img src={`/img/${img}.webp`} alt="" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-      </div>
+        <div className="media">
+          <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
+          {p.images.length > 1 && (
+            <div className="thumbs">
+              {p.images.map((img, i) => (
+                <button key={img} className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`${t.gallery} ${i + 1}`}>
+                  <img src={`/img/${img}.webp`} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
       <div className="body">
         <p className="kind">{p.kind[lang]}</p>
@@ -129,7 +158,7 @@ function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t
         <div className="links">
           {p.demo && <a className="btn primary small" href={p.demo} target="_blank" rel="noreferrer">{t.demo} ↗</a>}
           {p.repo && <a className="btn small" href={p.repo} target="_blank" rel="noreferrer"><GitHubIcon /> {t.code}</a>}
-          {p.privateCode && <span className="private" title={t.privateHint}>🔒 {t.privateCode} · {t.privateHint}</span>}
+          {p.privateCode && <span className="private">{t.privateCode} · {t.privateHint}</span>}
         </div>
       </div>
     </article>
@@ -139,7 +168,7 @@ function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t
 function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="integraciones" className="section">
-      <SectionHead title={t.stackTitle} lead={t.stackLead} />
+      <SectionHead n="03" label={t.stackLabel} title={t.stackTitle} lead={t.stackLead} />
       <div className="integrations">
         {integrations.map((g) => (
           <div key={g.group.es} className="int-group">
@@ -160,10 +189,28 @@ function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
   )
 }
 
-function Experience({ t }: { t: Strings }) {
+function Crew({ t }: { t: Strings }) {
   return (
-    <section id="experiencia" className="section">
-      <SectionHead title={t.experienceTitle} />
+    <section id="ia" className="section">
+      <SectionHead n="04" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
+      <div className="crew">
+        <div className="crew-col mine">
+          <h3>{t.aiMine}</h3>
+          <ul className="points">{t.aiMineItems.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div className="crew-col">
+          <h3>{t.aiCrew}</h3>
+          <ul className="points">{t.aiCrewItems.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Logbook({ t }: { t: Strings }) {
+  return (
+    <section id="bitacora" className="section">
+      <SectionHead n="06" label={t.logLabel} title={t.logTitle} />
       <ol className="timeline">
         <li>
           <p className="when">{t.expDate}</p>
@@ -177,6 +224,10 @@ function Experience({ t }: { t: Strings }) {
           <h3>{t.eduRole}</h3>
           <p className="where">{t.eduText}</p>
         </li>
+        <li className="sea">
+          <h3>{t.seaRole}</h3>
+          <p className="where">{t.seaText}</p>
+        </li>
       </ol>
     </section>
   )
@@ -185,7 +236,7 @@ function Experience({ t }: { t: Strings }) {
 function Skills({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="tecnologias" className="section">
-      <SectionHead title={t.skillsTitle} />
+      <SectionHead n="07" label={t.skillsLabel} title={t.skillsTitle} />
       <div className="skills">
         {skills.map((g) => (
           <div key={g.area.es} className="skill-group">
@@ -209,8 +260,9 @@ function Contact({ t }: { t: Strings }) {
   }
   return (
     <section id="contacto" className="section contact">
+      <p className="label"><span>08</span> {t.contactLabel}</p>
       <h2>{t.contactTitle}</h2>
-      <p>{t.contactLead}</p>
+      <p className="section-lead">{t.contactLead}</p>
       <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
       <div className="actions center">
         <button className="btn" onClick={copy}>{copied ? `✓ ${t.copied}` : t.copy}</button>
@@ -221,10 +273,26 @@ function Contact({ t }: { t: Strings }) {
   )
 }
 
+function WheelIcon() {
+  // Rueda de timón.
+  const spokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4)
+  return (
+    <svg className="wheel" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <circle cx="20" cy="20" r="11" />
+        <circle cx="20" cy="20" r="3.2" />
+        {spokes.map((a) => (
+          <line key={a} x1={20 + Math.cos(a) * 3.2} y1={20 + Math.sin(a) * 3.2} x2={20 + Math.cos(a) * 17.5} y2={20 + Math.sin(a) * 17.5} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 function GitHubIcon() {
   return (
     <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.540 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.870.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
     </svg>
   )
 }
