@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
-import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { games, integrations, profile, projects, radarTargets, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
-import Ocean from './Ocean'
+import Flags from './Flags'
+import Passage from './Passage'
+import Radar from './Radar'
 
 const YEAR = new Date().getFullYear()
 
@@ -16,12 +18,12 @@ export default function App() {
 
   return (
     <>
-      <Ocean />
+      <Passage labels={{ plan: t.plan }} />
       <Header t={t} onToggle={() => setLang(lang === 'es' ? 'en' : 'es')} />
       <main>
-        <Hero t={t} />
+        <Hero t={t} lang={lang} />
         <Roots t={t} />
-        <section id="proyectos" className="section">
+        <section id="proyectos" className="section" data-wp={t.projectsLabel}>
           <SectionHead n="02" label={t.projectsLabel} title={t.projectsTitle} lead={t.projectsLead} />
           <div className="projects">
             {projects.map((p, i) => (
@@ -31,7 +33,7 @@ export default function App() {
         </section>
         <Integrations lang={lang} t={t} />
         <Crew t={t} />
-        <section id="juegos" className="section">
+        <section id="juegos" className="section" data-wp={t.gamesLabel}>
           <SectionHead n="05" label={t.gamesLabel} title={t.gamesTitle} lead={t.gamesLead} />
           <div className="projects">
             {games.map((p) => (
@@ -70,31 +72,71 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
   )
 }
 
-function Hero({ t }: { t: Strings }) {
+function Hero({ t, lang }: { t: Strings; lang: Lang }) {
+  const pos = useRef<HTMLElement>(null)
+  const ebl = useRef<HTMLElement>(null)
+  const utc = useRef<HTMLElement>(null)
+  const [booted, setBooted] = useState(false)
+
+  useEffect(() => {
+    const id = setTimeout(() => setBooted(true), 1700)
+    const tick = () => {
+      if (utc.current) utc.current.textContent = new Date().toISOString().slice(11, 19)
+    }
+    tick()
+    const clock = setInterval(tick, 1000)
+    return () => {
+      clearTimeout(id)
+      clearInterval(clock)
+    }
+  }, [])
+
+  const onReadout = useCallback((r: { brg: string; rng: string; lat: string; lon: string } | null) => {
+    if (pos.current) pos.current.textContent = r ? `${r.lat}  ${r.lon}` : '43°22.20′N  008°24.00′W'
+    if (ebl.current) ebl.current.textContent = r ? `${r.brg}  ${r.rng}` : '—'
+  }, [])
+
+  const onSelect = useCallback((id: string) => {
+    const el = document.getElementById(`p-${id}`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.classList.add('ping')
+    setTimeout(() => el?.classList.remove('ping'), 1800)
+  }, [])
+
   return (
-    <section id="top" className="hero">
-      <div className="hero-inner">
-        <p className="eyebrow">{t.role}</p>
-        <h1>
-          {t.heroTitle1}
-          <br />
-          {t.heroTitle2a}<em>{t.heroTitle2b}</em>{t.heroTitle2c}
-        </h1>
-        <p className="lead">{t.heroLead}</p>
-        <p className="now"><span className="dot" />{t.heroNow}</p>
-        <div className="actions">
-          <a className="btn primary" href="#proyectos">{t.seeProjects} ↓</a>
-          <a className="btn" href="#contacto">{t.contactMe}</a>
-          <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
-          <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+    <section id="top" className="bridge">
+      <Radar targets={radarTargets} onReadout={onReadout} onSelect={onSelect} />
+      <p className={'radar-status' + (booted ? ' on' : '')}>
+        <span className="tx" />{booted ? t.radarStatus : t.radarBoot}
+      </p>
+      <div className="bridge-copy">
+        <Flags word={['H', 'E', 'B', 'E', 'R']} lang={lang} />
+        <div className="bridge-text">
+          <p className="eyebrow">{profile.name} · {t.role}</p>
+          <h1>
+            {t.heroTitle1}
+            <br />
+            {t.heroTitle2a}<em>{t.heroTitle2b}</em>{t.heroTitle2c}
+          </h1>
+          <p className="lead">{t.heroLead}</p>
+          <p className="now"><span className="dot" />{t.heroNow}</p>
+          <div className="actions">
+            <a className="btn primary" href="#proyectos">{t.seeProjects} ↓</a>
+            <a className="btn" href="#contacto">{t.contactMe}</a>
+            <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+            <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+          </div>
+          <p className="flags-hint">⚑ {t.flagsHint}</p>
         </div>
       </div>
-      <dl className="hud" aria-label="HUD">
-        <div><dt>{t.hudCourse}</dt><dd>{t.hudCourseValue}</dd></div>
-        <div><dt>{t.hudSpeed}</dt><dd>{t.hudSpeedValue}</dd></div>
-        <div><dt>{t.hudCargo}</dt><dd>Java · Spring · Node · React · Supabase · IA</dd></div>
+      <dl className="instruments">
+        <div><dt>{t.hudHdg}</dt><dd>000.0°</dd></div>
+        <div><dt>{t.hudSog}</dt><dd>12.0 kn</dd></div>
+        <div><dt>{t.hudUtc}</dt><dd ref={utc}>--:--:--</dd></div>
+        <div className="wide"><dt>{t.hudPos}</dt><dd ref={pos}>43°22.20′N  008°24.00′W</dd></div>
+        <div><dt>{t.hudEbl}</dt><dd ref={ebl}>—</dd></div>
+        <div className="hint"><dd>{t.radarHint}</dd></div>
       </dl>
-      <a className="scroll-cue" href="#raices">{t.scroll} <span>↓</span></a>
     </section>
   )
 }
@@ -102,7 +144,7 @@ function Hero({ t }: { t: Strings }) {
 function SectionHead({ n, label, title, lead }: { n: string; label: string; title: string; lead?: string }) {
   return (
     <div className="section-head">
-      <p className="label"><span>{n}</span> {label}</p>
+      <p className="label"><span>WP {n}</span> {label}</p>
       <h2>{title}</h2>
       {lead && <p className="section-lead">{lead}</p>}
     </div>
@@ -111,7 +153,7 @@ function SectionHead({ n, label, title, lead }: { n: string; label: string; titl
 
 function Roots({ t }: { t: Strings }) {
   return (
-    <section id="raices" className="section roots">
+    <section id="raices" className="section roots" data-wp={t.rootsLabel}>
       <SectionHead n="01" label={t.rootsLabel} title={t.rootsTitle} />
       <div className="roots-grid">
         <div className="roots-text">
@@ -132,7 +174,7 @@ function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t
   const hasMedia = p.images.length > 0
   const cls = 'card' + (featured && hasMedia ? ' featured' : '') + (wide || (featured && !hasMedia) ? ' wide' : '') + (hasMedia ? '' : ' text-only')
   return (
-    <article className={cls}>
+    <article className={cls} id={`p-${p.id}`}>
       {hasMedia && (
         <div className="media">
           <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
@@ -169,7 +211,7 @@ function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t
 
 function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
   return (
-    <section id="integraciones" className="section">
+    <section id="integraciones" className="section" data-wp={t.stackLabel}>
       <SectionHead n="03" label={t.stackLabel} title={t.stackTitle} lead={t.stackLead} />
       <div className="integrations">
         {integrations.map((g) => (
@@ -193,7 +235,7 @@ function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
 
 function Crew({ t }: { t: Strings }) {
   return (
-    <section id="ia" className="section">
+    <section id="ia" className="section" data-wp={t.aiLabel}>
       <SectionHead n="04" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
       <div className="crew">
         <div className="crew-col mine">
@@ -211,7 +253,7 @@ function Crew({ t }: { t: Strings }) {
 
 function Logbook({ t }: { t: Strings }) {
   return (
-    <section id="bitacora" className="section">
+    <section id="bitacora" className="section" data-wp={t.logLabel}>
       <SectionHead n="06" label={t.logLabel} title={t.logTitle} />
       <ol className="timeline">
         <li>
@@ -237,7 +279,7 @@ function Logbook({ t }: { t: Strings }) {
 
 function Skills({ lang, t }: { lang: Lang; t: Strings }) {
   return (
-    <section id="tecnologias" className="section">
+    <section id="tecnologias" className="section" data-wp={t.skillsLabel}>
       <SectionHead n="07" label={t.skillsLabel} title={t.skillsTitle} />
       <div className="skills">
         {skills.map((g) => (
@@ -261,8 +303,8 @@ function Contact({ t }: { t: Strings }) {
     setTimeout(() => setCopied(false), 1800)
   }
   return (
-    <section id="contacto" className="section contact">
-      <p className="label"><span>08</span> {t.contactLabel}</p>
+    <section id="contacto" className="section contact" data-wp={t.contactLabel}>
+      <p className="label"><span>WP 08</span> {t.contactLabel}</p>
       <h2>{t.contactTitle}</h2>
       <p className="section-lead">{t.contactLead}</p>
       <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
