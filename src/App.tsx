@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Access from './Access'
 import { profile, type Lang } from './data'
 import { initialLang, strings, type Strings } from './i18n'
+import { IconGlobe, IconText } from './Icons'
 import Journey from './Journey'
 import { TextPage } from './Sections'
 import { TOUR_UI } from './tourData'
@@ -76,8 +77,8 @@ function Header({ t, lang, mode, onLang, onMode }: { t: Strings; lang: Lang; mod
       </a>
       <div className="header-right">
         <div className="mode-switch" role="group" aria-label={ui.textMode}>
-          <button className={mode === 'viaje' ? 'on' : ''} aria-pressed={mode === 'viaje'} aria-label={ui.tripMode} onClick={() => onMode('viaje')}>⛵ <span>{ui.tripMode}</span></button>
-          <button className={mode === 'texto' ? 'on' : ''} aria-pressed={mode === 'texto'} aria-label={ui.textMode} onClick={() => onMode('texto')}>☰ <span>{ui.textMode}</span></button>
+          <button className={mode === 'viaje' ? 'on' : ''} aria-pressed={mode === 'viaje'} aria-label={ui.tripMode} onClick={() => onMode('viaje')}><IconGlobe /> <span>{ui.tripMode}</span></button>
+          <button className={mode === 'texto' ? 'on' : ''} aria-pressed={mode === 'texto'} aria-label={ui.textMode} onClick={() => onMode('texto')}><IconText /> <span>{ui.textMode}</span></button>
         </div>
         <a className="header-contact" href={`mailto:${profile.email}`}>{t.navContact}</a>
         <Access lang={lang} />

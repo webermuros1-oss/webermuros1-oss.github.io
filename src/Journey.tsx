@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { games, integrations, profile, projects, skills, type Lang } from './data'
 import type { Strings } from './i18n'
-import Pulpillo from './Pulpillo'
+import { IconCompass, IconMail, IconMute, IconNext, IconPause, IconPlay, IconPrev, IconSound, IconText, OctoBadge } from './Icons'
 import { Contact, Crew, GamesSection, Integrations, Logbook, ProjectsSection, Roots, Skills } from './Sections'
 import { FACTS, QUESTIONS, STOPS, TOUR_UI, spoken, type Stop, type StopKind } from './tourData'
 import { World } from './world/World'
@@ -115,7 +115,7 @@ function Postcard({ kind, lang, t }: { kind: StopKind; lang: Lang; t: Strings })
         <div className="pc-contact">
           <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
           <div className="actions">
-            <a className="btn primary" href={`mailto:${profile.email}`}>✉ Email</a>
+            <a className="btn primary" href={`mailto:${profile.email}`}><IconMail /> Email</a>
             <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
             <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
           </div>
@@ -261,6 +261,7 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
         onPick: (i) => goRef.current(i),
         onPulpillo: () => talkRef.current(),
         onArrive: () => {},
+        onReady: () => setReady(true),
       })
     } catch {
       onTextMode()
@@ -268,9 +269,7 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
     }
     world.current = w
     w.setLabels(labels.current)
-    const id = window.setTimeout(() => setReady(true), 400)
     return () => {
-      window.clearTimeout(id)
       w.dispose()
       world.current = null
     }
@@ -374,13 +373,13 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
           </h1>
           <p className="intro-lead">{ui.introLead}</p>
           <div className="intro-pulpillo">
-            <Pulpillo speaking={false} size={74} />
+            <OctoBadge speaking={false} size={56} />
             <p>{ui.introPulpillo}</p>
           </div>
           <div className="actions">
-            <button className="btn primary big" onClick={startTour}>▶ {ui.start}</button>
-            <button className="btn" onClick={explore}>🧭 {ui.explore}</button>
-            <button className="btn ghost" onClick={onTextMode}>☰ {ui.textMode}</button>
+            <button className="btn primary big" onClick={startTour} disabled={!ready}>{ready ? <><IconPlay /> {ui.start}</> : ui.loading}</button>
+            <button className="btn" onClick={explore} disabled={!ready}><IconCompass /> {ui.explore}</button>
+            <button className="btn ghost" onClick={onTextMode}><IconText /> {ui.textMode}</button>
           </div>
           <p className="intro-hint">{ui.dragHint}</p>
         </section>
@@ -390,7 +389,7 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
         <>
           <section className="narrator" aria-label="Pulpillo">
             <button className="avatar" onClick={() => goTo(idx)} aria-label={ui.listen} title={ui.listen}>
-              <Pulpillo speaking={speaking} size={64} />
+              <OctoBadge speaking={speaking} size={54} />
             </button>
             <div className="narr-body">
               <p className="narr-where">
@@ -401,12 +400,12 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
               </p>
               <p className="narr-caption" aria-live="polite">{ended ? ui.end : shown}</p>
               <div className="narr-controls">
-                <button className="tbtn" onClick={() => goTo(Math.max(idx - 1, 0))} disabled={idx === 0} aria-label={ui.prev}>⏮</button>
-                <button className="tbtn main" onClick={toggle} aria-label={playing ? ui.pause : ui.play}>{playing ? '⏸' : '▶'}</button>
-                <button className="tbtn" onClick={() => goTo(Math.min(idx + 1, STOPS.length - 1))} disabled={idx === STOPS.length - 1} aria-label={ui.next}>⏭</button>
+                <button className="tbtn" onClick={() => goTo(Math.max(idx - 1, 0))} disabled={idx === 0} aria-label={ui.prev}><IconPrev /></button>
+                <button className="tbtn main" onClick={toggle} aria-label={playing ? ui.pause : ui.play}>{playing ? <IconPause /> : <IconPlay />}</button>
+                <button className="tbtn" onClick={() => goTo(Math.min(idx + 1, STOPS.length - 1))} disabled={idx === STOPS.length - 1} aria-label={ui.next}><IconNext /></button>
                 {hasVoice && (
                   <button className={'tbtn voice' + (voice ? ' on' : '')} onClick={() => setVoice(!voice)} aria-pressed={voice}>
-                    {voice ? '🔊' : '🔇'} <span>{voice ? ui.voiceOn : ui.voiceOff}</span>
+                    {voice ? <IconSound /> : <IconMute />} <span>{voice ? ui.voiceOn : ui.voiceOff}</span>
                   </button>
                 )}
               </div>
@@ -434,6 +433,8 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
           )}
         </>
       )}
+
+      <p className="credits">Satélite: Sentinel-2 cloudless 2020 · <a href="https://s2maps.eu" target="_blank" rel="noreferrer">EOX</a> (CC BY-NC-SA 4.0, datos Copernicus) · Relieve: AWS Terrain Tiles (Mapzen) · Costa: Natural Earth</p>
 
       {detail && (
         <div className="detail" role="dialog" aria-modal="true" aria-label={stop.title[lang]} onKeyDown={(e) => e.key === 'Escape' && setDetail(false)}>

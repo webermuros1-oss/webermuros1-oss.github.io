@@ -1,9 +1,14 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { STOPS } from '../tourData'
-import { buildLandmark, type Landmark } from './landmarks'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { Sky } from 'three/examples/jsm/objects/Sky.js'
+import { buildBeacon, type Beacon } from './beacons'
 import { buildPulpillo, type Pulpillo3D } from './pulpillo3d'
-import { buildSea, buildSky } from './sea'
+import { buildSea } from './sea'
 import { buildTerrain, toWorld, type Terrain } from './terrain'
 
 /**
@@ -37,6 +42,7 @@ export interface WorldEvents {
   onPick: (i: number) => void
   onPulpillo: () => void
   onArrive: (i: number) => void
+  onReady: () => void
 }
 
 export class World {
@@ -45,10 +51,12 @@ export class World {
   private camera: THREE.PerspectiveCamera
   private controls: OrbitControls
   private clock = new THREE.Clock()
-  private terrain: Terrain
-  private seaU: Record<string, THREE.IUniform>
+  private terrain: Terrain | null = null
+  private seaU: Record<string, THREE.IUniform> | null = null
+  private composer: EffectComposer | null = null
+  private shownDetail = new Set<number>()
   private sun: THREE.DirectionalLight
-  private landmarks: Landmark[] = []
+  private beacons: Beacon[] = []
   private anchors: THREE.Vector3[] = []
   private looks: THREE.Vector3[] = []
   private camSpots: THREE.Vector3[] = []
@@ -81,18 +89,18 @@ export class World {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75))
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.05
+    this.renderer.toneMappingExposure = 0.72
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.shadowMap.enabled = !small
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 6000)
     this.camera.position.set(-260, 820, 760)
-    this.scene.fog = new THREE.Fog('#c98d73', 900, 2700)
+    this.scene.fog = new THREE.Fog('#b59a8f', 1100, 3200)
 
     // Luz de atardecer desde el oeste, cielo y rebote del mar.
-    this.scene.add(new THREE.HemisphereLight('#bcd4ff', '#2b2a22', 0.9))
-    this.sun = new THREE.DirectionalLight('#ffd2a6', 2.6)
+    this.scene.add(new THREE.HemisphereLight('#bcd4ff', '#2b2a22', 0.25))
+    this.sun = new THREE.DirectionalLight('#ffd2a6', 2.2)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
     const sc = this.sun.shadow.camera
@@ -105,38 +113,38 @@ export class World {
     this.sun.shadow.bias = -0.0005
     this.scene.add(this.sun, this.sun.target)
 
-    this.scene.add(buildSky(SUN_DIR))
-    this.terrain = buildTerrain(quality)
-    this.scene.add(this.terrain.mesh)
-    const sea = buildSea(this.terrain.heightTex, SUN_DIR, quality)
-    this.seaU = sea.uniforms
-    this.scene.add(sea.mesh)
+    // Cielo físico de atardecer (también ilumina la escena como entorno).
+    const sky = new Sky()
+    sky.scale.setScalar(5000)
+    const su = sky.material.uniforms
+    su.turbidity.value = 5
+    su.rayleigh.value = 1.6
+    su.mieCoefficient.value = 0.006
+    su.mieDirectionalG.value = 0.86
+    su.sunPosition.value.copy(SUN_DIR).multiplyScalar(1000)
+    this.scene.add(sky)
+    const pmrem = new THREE.PMREMGenerator(this.renderer)
+    const envScene = new THREE.Scene()
+    const sky2 = new Sky()
+    sky2.scale.setScalar(5000)
+    Object.assign(sky2.material.uniforms.sunPosition.value, sky.material.uniforms.sunPosition.value)
+    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) sky2.material.uniforms[k].value = su[k].value
+    envScene.add(sky2)
+    this.scene.environment = pmrem.fromScene(envScene, 0, 1, 6000).texture
+    pmrem.dispose()
 
-    // Monumentos: en tierra, mirando al mar (las bateas, en el agua).
-    STOPS.forEach((s, i) => {
-      const pin = toWorld(s.pin[0], s.pin[1])
-      const seaPt = GLOBAL[ARRIVAL[i]]
-      const toSea = seaPt.clone().sub(pin).setY(0).normalize()
-      const isWater = s.kind === 'integrations'
-      const base = isWater ? seaPt.clone().lerp(pin, 0.35) : pin
-      const ground = isWater ? 0 : this.terrain.heightAt(base.x, base.z)
-      const lm = buildLandmark(s.kind, ground)
-      lm.group.position.set(base.x, 0, base.z)
-      lm.group.rotation.y = Math.atan2(toSea.x, toSea.z)
-      lm.group.userData.stop = i
-      this.scene.add(lm.group)
-      this.landmarks.push(lm)
-      const look = new THREE.Vector3(base.x, lm.focusY, base.z)
-      this.looks.push(look)
-      this.anchors.push(new THREE.Vector3(base.x, lm.focusY + 10, base.z))
-      // Cámara: sobre el mar, un poco de lado, mirando al monumento con Pulpillo delante.
-      const side = new THREE.Vector3(-toSea.z, 0, toSea.x)
-      this.camSpots.push(look.clone().add(toSea.clone().multiplyScalar(82)).add(side.multiplyScalar(30)).setY(look.y + 34))
-    })
+    // Brillo suave en las luces (no en el móvil).
+    if (!small) {
+      this.composer = new EffectComposer(this.renderer)
+      this.composer.addPass(new RenderPass(this.scene, this.camera))
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.16, 0.5, 0.97))
+      this.composer.addPass(new OutputPass())
+    }
+    void this.load(quality)
 
     this.pulp = buildPulpillo()
     this.pulp.group.position.copy(GLOBAL[ARRIVAL[0]])
-    this.pulp.group.scale.setScalar(1.25)
+    this.pulp.group.scale.setScalar(0.85)
     this.scene.add(this.pulp.group)
 
     this.controls = new OrbitControls(this.camera, canvas)
@@ -158,6 +166,45 @@ export class World {
     this.loop()
   }
 
+  /** Carga Galicia real (relieve y satélite), el mar y las marcas de las paradas. */
+  private async load(quality: number) {
+    const terrain = await buildTerrain(quality, this.renderer.capabilities.getMaxAnisotropy())
+    if (this.disposed) return
+    this.terrain = terrain
+    this.scene.add(terrain.mesh)
+    const sea = buildSea(terrain.heightTex, SUN_DIR, quality)
+    this.seaU = sea.uniforms
+    this.scene.add(sea.mesh)
+    STOPS.forEach((st, i) => {
+      const pin = toWorld(st.pin[0], st.pin[1])
+      const seaPt = GLOBAL[ARRIVAL[i]]
+      const toSea = seaPt.clone().sub(pin).setY(0).normalize()
+      const ground = Math.max(terrain.heightAt(pin.x, pin.z), 0.2)
+      const b = buildBeacon(28)
+      b.group.position.set(pin.x, ground, pin.z)
+      b.hit.userData.stop = i
+      this.scene.add(b.group)
+      this.beacons.push(b)
+      const look = new THREE.Vector3(pin.x, ground + 2, pin.z).lerp(new THREE.Vector3(seaPt.x, 0, seaPt.z), 0.35)
+      this.looks.push(look)
+      this.anchors.push(new THREE.Vector3(pin.x, ground + 30, pin.z))
+      // Cámara: sobre el mar y algo de lado, mirando a la costa con Pulpillo delante.
+      const side = new THREE.Vector3(-toSea.z, 0, toSea.x)
+      this.camSpots.push(look.clone().add(toSea.clone().multiplyScalar(46)).add(side.multiplyScalar(16)).setY(look.y + 26))
+    })
+    this.events.onReady()
+  }
+
+  /** La foto de detalle de la parada, encima del relieve (una vez cargada). */
+  private showDetail(i: number) {
+    if (!this.terrain || this.shownDetail.has(i)) return
+    this.shownDetail.add(i)
+    const st = STOPS[i]
+    void this.terrain.detail(i, st.pin[0], st.pin[1]).then((m) => {
+      if (!this.disposed) this.scene.add(m)
+    })
+  }
+
   setLabels(els: (HTMLElement | null)[]) {
     this.labels = els
   }
@@ -173,6 +220,7 @@ export class World {
 
   /** Pulpillo nada hasta la parada i por la ruta del mar; la promesa se cumple al llegar. */
   travelTo(i: number): Promise<void> {
+    if (!this.looks.length) return Promise.resolve()
     this.resolveTravel?.()
     const from = this.current
     const start = this.pulp.group.position.clone().setY(0)
@@ -190,6 +238,7 @@ export class World {
     this.travelDur = this.calm() ? 0.001 : Math.min(Math.max(len / 150, 1.6), 6.5)
     this.travelT = 0
     this.current = i
+    this.showDetail(i)
     this.mode = 'travel'
     this.controls.enabled = false
     this.controls.autoRotate = false
@@ -223,6 +272,7 @@ export class World {
     const w = Math.max(r.width, 1)
     const h = Math.max(r.height, 1)
     this.renderer.setSize(w, h, false)
+    this.composer?.setSize(w, h)
     this.camera.aspect = w / h
     // Se dibuja un trozo de una vista más grande para mover el centro de la escena
     // al hueco que dejan los paneles.
@@ -257,9 +307,9 @@ export class World {
       this.events.onPulpillo()
       return
     }
-    for (const lm of this.landmarks) {
-      if (this.ray.intersectObject(lm.group, true).length) {
-        this.events.onPick(lm.group.userData.stop as number)
+    for (const b of this.beacons) {
+      if (this.ray.intersectObject(b.hit, false).length) {
+        this.events.onPick(b.hit.userData.stop as number)
         return
       }
     }
@@ -271,8 +321,10 @@ export class World {
     const dt = Math.min(this.clock.getDelta(), 0.05)
     const t = this.clock.elapsedTime
     const calm = this.calm()
-    this.seaU.uTime.value = calm ? 0 : t
-    this.seaU.uCalm.value = calm ? 1 : 0
+    if (this.seaU) {
+      this.seaU.uTime.value = calm ? 0 : t
+      this.seaU.uCalm.value = calm ? 1 : 0
+    }
     const k = 1 - Math.exp(-dt * 2.6)
     const pg = this.pulp.group
 
@@ -330,8 +382,9 @@ export class World {
     this.sun.position.copy(this.look).add(SUN_DIR.clone().multiplyScalar(300))
 
     this.pulp.update(calm ? 0 : t, dt, this.speed, this.camera)
-    for (const lm of this.landmarks) lm.update(calm ? 0 : t)
-    this.renderer.render(this.scene, this.camera)
+    this.beacons.forEach((b, i) => b.update(calm ? 0 : t, this.mode !== 'overview' && i === this.current))
+    if (this.composer) this.composer.render()
+    else this.renderer.render(this.scene, this.camera)
     this.placeLabels()
   }
 
@@ -359,6 +412,7 @@ export class World {
     this.canvas.removeEventListener('pointerdown', this.onDown)
     this.canvas.removeEventListener('pointerup', this.onUp)
     this.controls.dispose()
+    this.composer?.dispose()
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh
       m.geometry?.dispose()

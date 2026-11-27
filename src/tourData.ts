@@ -67,8 +67,8 @@ export const STOPS: Stop[] = [
     route: [[-8.56, 43.355], [-8.85, 43.39], [-9.12, 43.29], [-9.3, 43.19]],
     title: { es: 'Leyendas y videojuegos', en: 'Legends and video games' },
     text: {
-      es: 'Esta es la Costa da Morte, con sus faros y sus naufragios. En su tiempo libre, Heber hace videojuegos. Uno de ellos pasa justo aquí, con meigas y monstruos de las leyendas gallegas. ¡Uuuh!',
-      en: 'This is the Costa da Morte, the Coast of Death, with its lighthouses and shipwrecks. In free time, Heber makes video games. One of them happens right here, with witches and monsters from Galician legends. Ooooh!',
+      es: 'Esta es la Costa da Morte, con sus faros y sus naufragios. En su tiempo libre, Heber hace videojuegos. Uno de ellos pasa justo aquí, con meigas y monstruos de las leyendas gallegas.',
+      en: 'This is the Costa da Morte, the Coast of Death, with its lighthouses and shipwrecks. In free time, Heber makes video games. One of them happens right here, with witches and monsters from Galician legends.',
     },
   },
   {
@@ -145,6 +145,7 @@ export const TOUR_UI = {
     explore: 'Explorar por libre',
     textMode: 'Versión texto',
     tripMode: 'Viaje',
+    loading: 'Cargando Galicia…',
     dragHint: 'Arrastra para girar Galicia · rueda o pellizco para acercar · pincha un sitio o a Pulpillo',
     exploreHint: 'Gira el mapa con el ratón o el dedo y pincha en cualquier sitio. Si me pinchas a mí, te cuento algo de Galicia.',
     askLabel: 'Pregúntale a Pulpillo',
@@ -175,6 +176,7 @@ export const TOUR_UI = {
     explore: 'Explore freely',
     textMode: 'Text version',
     tripMode: 'Trip',
+    loading: 'Loading Galicia…',
     dragHint: 'Drag to turn Galicia · scroll or pinch to zoom · click a place or Pulpillo',
     exploreHint: 'Turn the map with your mouse or finger and click any place. Click on me and I’ll tell you something about Galicia.',
     askLabel: 'Ask Pulpillo',
@@ -201,10 +203,10 @@ export const QUESTIONS: { es: string; en: string; stop: number }[] = [
 
 /** Lo que dice Pulpillo cuando le pinchan. */
 export const FACTS: Record<Lang, string>[] = [
-  { es: '¡Ay, cosquillas! Ocho patas, y todas con cosquillas.', en: 'Hey, that tickles! Eight legs, and all of them ticklish.' },
+  { es: 'Los pulpos tienen tres corazones y la sangre azul. Y casi todas sus neuronas están en los brazos.', en: 'Octopuses have three hearts and blue blood. And most of their neurons are in their arms.' },
   { es: 'Galicia tiene casi mil quinientos kilómetros de costa. ¡Hay sitio para muchos pulpos!', en: 'Galicia has almost fifteen hundred kilometres of coast. Plenty of room for octopuses!' },
   { es: 'La Torre de Hércules es Patrimonio de la Humanidad desde 2009. Y sigue dando luz a los barcos.', en: 'The Tower of Hercules has been a World Heritage Site since 2009. And it still guides the ships.' },
   { es: 'Los hórreos sirven para guardar el maíz lejos de la humedad y de los ratones.', en: 'Hórreos are granaries: they keep the corn away from damp and mice.' },
   { es: 'Las islas Cíes son parte del Parque Nacional de las Islas Atlánticas. Para ir hay que pedir permiso.', en: 'The Cíes Islands are part of the Atlantic Islands National Park. You need a permit to visit.' },
-  { es: 'El pulpo á feira se sirve con aceite, sal y pimentón, en plato de madera. Yo prefiero que no me sirvan.', en: 'Pulpo á feira is served with olive oil, salt and paprika on a wooden plate. I’d rather not be served, thanks.' },
+  { es: 'El pulpo á feira se sirve con aceite, sal y pimentón, en plato de madera. Es el plato más famoso de las fiestas gallegas.', en: 'Pulpo á feira is served with olive oil, salt and paprika on a wooden plate. It’s the star dish of Galician festivals.' },
 ]
