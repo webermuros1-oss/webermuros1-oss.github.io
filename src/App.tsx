@@ -3,7 +3,7 @@ import Access from './Access'
 import { profile, type Lang } from './data'
 import { initialLang, strings, type Strings } from './i18n'
 import Journey from './Journey'
-import { TextPage, WheelIcon } from './Sections'
+import { TextPage } from './Sections'
 import { TOUR_UI } from './tourData'
 
 /**
@@ -71,7 +71,6 @@ function Header({ t, lang, mode, onLang, onMode }: { t: Strings; lang: Lang; mod
   return (
     <header className="header">
       <a href="#" className="brand" aria-label={profile.name} onClick={(e) => { e.preventDefault(); onMode('viaje') }}>
-        <WheelIcon />
         <span className="brand-name">Heber Paris</span>
         <span className="brand-role">{t.role}</span>
       </a>

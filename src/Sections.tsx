@@ -226,22 +226,6 @@ export function Contact({ t }: { t: Strings }) {
   )
 }
 
-export function WheelIcon() {
-  // Rueda de timón.
-  const spokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4)
-  return (
-    <svg className="wheel" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-        <circle cx="20" cy="20" r="11" />
-        <circle cx="20" cy="20" r="3.2" />
-        {spokes.map((a) => (
-          <line key={a} x1={20 + Math.cos(a) * 3.2} y1={20 + Math.sin(a) * 3.2} x2={20 + Math.cos(a) * 17.5} y2={20 + Math.sin(a) * 17.5} />
-        ))}
-      </g>
-    </svg>
-  )
-}
-
 export function GitHubIcon() {
   return (
     <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">

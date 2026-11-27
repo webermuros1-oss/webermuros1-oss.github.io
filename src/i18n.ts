@@ -30,7 +30,6 @@ const es = {
   hudPos: 'Posición',
   hudEbl: 'Demora / dist.',
   plan: 'PLAN DE NAVEGACIÓN',
-  flagsHint: 'Mi nombre en banderas de señales. Pasa el ratón por cada una.',
   rootsLabel: 'Raíces',
   rootsTitle: 'De la mar al código',
   rootsText: [
@@ -131,7 +130,6 @@ const en: Strings = {
   hudPos: 'Position',
   hudEbl: 'Bearing / range',
   plan: 'PASSAGE PLAN',
-  flagsHint: 'My name in signal flags. Hover over each one.',
   rootsLabel: 'Roots',
   rootsTitle: 'From the sea to code',
   rootsText: [

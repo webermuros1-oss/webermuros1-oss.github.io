@@ -40,8 +40,6 @@ main, .header, .footer { position: relative; z-index: 1; }
   border-bottom: 1px solid #ffffff0a;
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -0.01em; }
-.wheel { color: var(--brass); transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
-.brand:hover .wheel { transform: rotate(180deg); }
 .nav { display: flex; gap: 26px; margin-left: auto; }
 .nav a { text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: color .15s; }
 .nav a:hover { color: var(--text); }
@@ -56,23 +54,6 @@ main, .header, .footer { position: relative; z-index: 1; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .actions.center { justify-content: center; }
 
-/* Banderas de señales: driza, izado al cargar y tela ondeando. */
-.halyard { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 14px 0 14px 12px; margin: 0; list-style: none; }
-.halyard::before { content: ''; position: absolute; left: 4px; top: -40px; bottom: -40px; width: 1px; background: linear-gradient(to bottom, transparent, #8aa0b8 12%, #8aa0b8 88%, transparent); }
-.flag { position: relative; width: 60px; height: 40px; outline: none; animation: hoist .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(1s + var(--i) * .22s); }
-.flag::before { content: ''; position: absolute; left: -8px; top: 50%; width: 8px; height: 1px; background: #8aa0b8; }
-.flag svg { display: block; transform-origin: left center; animation: flutter 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
-.flag .fold { animation: folds 2.6s linear infinite; animation-delay: calc(var(--i) * -.37s); }
-@keyframes flutter {
-  0%, 100% { transform: perspective(220px) rotateY(0deg) skewY(0deg) scaleX(1); }
-  25% { transform: perspective(220px) rotateY(-14deg) skewY(2.5deg) scaleX(.95); }
-  50% { transform: perspective(220px) rotateY(4deg) skewY(-1.5deg) scaleX(.98); }
-  75% { transform: perspective(220px) rotateY(-9deg) skewY(2deg) scaleX(.96); }
-}
-@keyframes folds { from { transform: translateX(0); } to { transform: translateX(60px); } }
-.flag-tip { position: absolute; left: 74px; top: 50%; transform: translateY(-50%) translateX(-6px); width: 230px; padding: 10px 12px; border-radius: 8px; background: rgba(5, 12, 23, 0.97); border: 1px solid var(--line-2); font-size: .82rem; color: #c9d6e6; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 3; }
-.flag-tip strong { display: block; font: 600 .72rem var(--mono); color: var(--brass); letter-spacing: .1em; margin-bottom: 3px; }
-.flag:hover .flag-tip, .flag:focus .flag-tip { opacity: 1; transform: translateY(-50%); }
 
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 9px; border: 1px solid var(--line-2); background: rgba(12, 19, 32, 0.85); color: var(--text); text-decoration: none; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
 .btn:hover { transform: translateY(-1px); border-color: var(--sea); }
@@ -189,8 +170,8 @@ main, .header, .footer { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .card, .media > img, .wheel { transition: none; }
-  .dot, .flag, .flag svg, .flag .fold { animation: none; }
+  .btn, .card, .media > img { transition: none; }
+  .dot { animation: none; }
 }
 
 /* ================================================================ Pulpillo */
@@ -249,7 +230,7 @@ html.contrast a:focus-visible, html.contrast button:focus-visible { outline: 3px
 html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* Foco visible siempre, para quien navega con teclado. */
-a:focus-visible, button:focus-visible, .flag:focus-visible, input:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; }
 
 @media (max-width: 900px) {
   .access-panel { right: -50px; }
@@ -290,15 +271,6 @@ a:focus-visible, button:focus-visible, .flag:focus-visible, input:focus-visible 
 .pc-groups strong { display: block; font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin-bottom: 6px; }
 .pc-contact .email { font-size: clamp(1.2rem, 2.2vw, 1.6rem); margin: 6px 0 18px; display: inline-block; }
 
-/* Banderas en fila (postal de bienvenida). */
-.halyard.row { flex-direction: row; gap: 8px; padding: 10px 0 0; }
-.halyard.row::before { left: -10px; right: -10px; top: 4px; bottom: auto; width: auto; height: 1px; background: linear-gradient(to right, transparent, #8aa0b8 8%, #8aa0b8 92%, transparent); }
-.halyard.row .flag { width: 46px; height: 31px; animation-delay: calc(.4s + var(--i) * .18s); }
-.halyard.row .flag svg { width: 46px; height: 31px; transform-origin: center top; }
-.halyard.row .flag::before { left: 50%; top: -6px; width: 1px; height: 6px; }
-.halyard.row .flag-tip { left: 0; top: 40px; transform: none; }
-.halyard.row .flag:hover .flag-tip, .halyard.row .flag:focus .flag-tip { transform: none; }
-@keyframes hoist { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
 
 
 
@@ -387,7 +359,6 @@ html.mode-trip .header { position: fixed; left: 0; right: 0; top: 0; background:
   .intro-lead, .intro-hint { display: none; }
   .intro-pulpillo { margin-bottom: 12px; padding: 6px 10px; }
   .intro-pulpillo .pulpillo { width: 48px; height: auto; }
-  .intro .halyard.row { display: none; }
   .intro .actions { gap: 8px; }
   .intro .btn { padding: 10px 14px; }
   @keyframes rise { from { opacity: 0; transform: translateY(30px); } }

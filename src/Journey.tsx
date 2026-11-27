@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { games, integrations, profile, projects, skills, type Lang } from './data'
-import Flags from './Flags'
 import type { Strings } from './i18n'
 import Pulpillo from './Pulpillo'
 import { Contact, Crew, GamesSection, Integrations, Logbook, ProjectsSection, Roots, Skills } from './Sections'
@@ -369,7 +368,6 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
 
       {!started && (
         <section className="intro" aria-labelledby="intro-title">
-          <Flags word={['H', 'E', 'B', 'E', 'R']} lang={lang} row />
           <p className="eyebrow">{profile.name} · {t.role}</p>
           <h1 id="intro-title">
             {t.heroTitle1} {t.heroTitle2a}<em>{t.heroTitle2b}</em>{t.heroTitle2c}
