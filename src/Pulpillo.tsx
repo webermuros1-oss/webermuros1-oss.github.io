@@ -1,21 +1,24 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Polbo, el pulpo gallego con gorra de marinero que presenta el portafolio.
+ * Pulpillo, el pulpo gallego con gorra de marinero (y sus ocho patas) que presenta el portafolio.
  * Parpadea, mueve los tentáculos, sigue el ratón con los ojos y abre la boca
- * cuando habla. Todo es SVG y CSS (ver .polbo en index.css).
+ * cuando habla. Todo es SVG y CSS (ver .pulpillo en index.css).
  */
 
+// Ocho patas, como todo pulpo que se precie: cuatro a cada lado, las de delante más cortas.
 const TENTACLES = [
-  { d: 'M38 92 C30 104 22 108 14 116 C10 120 14 126 20 122', delay: 0 },
-  { d: 'M48 96 C44 110 40 118 34 128 C31 133 37 137 40 131', delay: -0.4 },
-  { d: 'M58 98 C58 112 56 122 54 132 C53 138 60 139 60 133', delay: -0.8 },
-  { d: 'M68 98 C70 112 72 122 74 132 C75 138 82 137 80 131', delay: -1.2 },
-  { d: 'M78 96 C84 108 90 116 96 124 C100 129 105 124 101 120', delay: -1.6 },
-  { d: 'M86 92 C96 100 104 104 112 108 C117 110 118 103 113 102', delay: -2.0 },
+  { d: 'M34 88 C24 98 14 102 6 108 C1 112 5 118 11 115', delay: 0 },
+  { d: 'M40 94 C32 106 24 114 18 124 C15 129 21 133 24 128', delay: -0.3 },
+  { d: 'M48 97 C44 110 40 120 36 131 C34 137 41 139 42 133', delay: -0.6 },
+  { d: 'M57 99 C56 112 55 122 54 133 C54 139 61 139 60 133', delay: -0.9 },
+  { d: 'M67 99 C68 112 69 122 70 133 C70 139 77 139 76 133', delay: -1.2 },
+  { d: 'M76 97 C80 110 84 120 88 131 C90 137 97 135 94 130', delay: -1.5 },
+  { d: 'M84 94 C92 106 100 114 106 123 C109 128 115 124 111 120', delay: -1.8 },
+  { d: 'M90 88 C100 98 110 102 118 107 C123 110 125 103 119 101', delay: -2.1 },
 ]
 
-export default function Polbo({ speaking, size = 120 }: { speaking: boolean; size?: number }) {
+export default function Pulpillo({ speaking, size = 120 }: { speaking: boolean; size?: number }) {
   const ref = useRef<SVGSVGElement>(null)
   const left = useRef<SVGCircleElement>(null)
   const right = useRef<SVGCircleElement>(null)
@@ -39,28 +42,28 @@ export default function Polbo({ speaking, size = 120 }: { speaking: boolean; siz
   }, [])
 
   return (
-    <svg ref={ref} className={'polbo' + (speaking ? ' speaking' : '')} viewBox="0 0 128 142" width={size} height={size * (142 / 128)} role="img" aria-label="Polbo">
+    <svg ref={ref} className={'pulpillo' + (speaking ? ' speaking' : '')} viewBox="0 0 128 142" width={size} height={size * (142 / 128)} role="img" aria-label="Pulpillo">
       <defs>
-        <radialGradient id="polbo-skin" cx="0.38" cy="0.32" r="0.75">
+        <radialGradient id="pulpillo-skin" cx="0.38" cy="0.32" r="0.75">
           <stop offset="0" stopColor="#ff9db0" />
           <stop offset="0.55" stopColor="#e2557a" />
           <stop offset="1" stopColor="#a8304f" />
         </radialGradient>
       </defs>
       {/* Tentáculos (detrás de la cabeza). */}
-      <g className="tentacles" fill="none" stroke="url(#polbo-skin)" strokeWidth="9" strokeLinecap="round">
+      <g className="tentacles" fill="none" stroke="url(#pulpillo-skin)" strokeWidth="9" strokeLinecap="round">
         {TENTACLES.map((tc, i) => (
           <path key={i} d={tc.d} style={{ animationDelay: `${tc.delay}s` }} />
         ))}
       </g>
       {/* Ventosas en los tentáculos de delante. */}
       <g fill="#ffd0da" opacity="0.8">
-        <circle cx="52" cy="118" r="1.8" /><circle cx="55" cy="126" r="1.6" />
-        <circle cx="71" cy="118" r="1.8" /><circle cx="73" cy="126" r="1.6" />
+        <circle cx="56" cy="116" r="1.7" /><circle cx="55.5" cy="125" r="1.5" />
+        <circle cx="68.5" cy="116" r="1.7" /><circle cx="69.5" cy="125" r="1.5" />
       </g>
       {/* Cabeza. */}
       <g className="head">
-        <ellipse cx="62" cy="64" rx="38" ry="36" fill="url(#polbo-skin)" />
+        <ellipse cx="62" cy="64" rx="38" ry="36" fill="url(#pulpillo-skin)" />
         <ellipse cx="48" cy="48" rx="9" ry="6" fill="#fff" opacity="0.25" />
         {/* Mofletes. */}
         <ellipse cx="38" cy="80" rx="6" ry="3.6" fill="#ff7c9a" opacity="0.7" />

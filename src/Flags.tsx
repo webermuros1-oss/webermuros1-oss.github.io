@@ -51,9 +51,9 @@ function Cloth({ letter }: { letter: Letter }) {
   }
 }
 
-export default function Flags({ word, lang }: { word: Letter[]; lang: Lang }) {
+export default function Flags({ word, lang, row }: { word: Letter[]; lang: Lang; row?: boolean }) {
   return (
-    <ol className="halyard" aria-label={word.join('')}>
+    <ol className={'halyard' + (row ? ' row' : '')} aria-label={word.join('')}>
       {word.map((letter, i) => (
         <li key={i} className="flag" style={{ ['--i' as string]: i }} tabIndex={0}>
           <svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true">

@@ -14,6 +14,7 @@ interface Waypoint {
 
 export default function Passage({ labels }: { labels: Record<string, string> }) {
   const [wps, setWps] = useState<Waypoint[]>([])
+  const [hidden, setHidden] = useState(true)
   const ship = useRef<HTMLDivElement>(null)
   const dtg = useRef<HTMLSpanElement>(null)
 
@@ -35,17 +36,22 @@ export default function Passage({ labels }: { labels: Record<string, string> }) 
     }
     measure()
     onScroll()
+    // Sobre el mapa de la portada no se ve: aparece al bajar al detalle.
+    const top = document.getElementById('top')
+    const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { threshold: 0.15 })
+    if (top) io.observe(top)
     const ro = new ResizeObserver(measure)
     ro.observe(document.body)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       ro.disconnect()
+      io.disconnect()
       window.removeEventListener('scroll', onScroll)
     }
   }, [])
 
   return (
-    <aside className="passage" aria-hidden="true">
+    <aside className={'passage' + (hidden ? ' hidden' : '')} aria-hidden="true">
       <div className="passage-head">
         <span>{labels.plan}</span>
         <span>DTG <span ref={dtg}>42.6 NM</span></span>

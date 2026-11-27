@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { games, integrations, profile, projects, radarTargets, skills, type Lang, type Project } from './data'
+import { useEffect, useRef, useState } from 'react'
+import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
 import { initialLang, strings, type Strings } from './i18n'
 import Access from './Access'
-import Flags from './Flags'
+import MapTour from './MapTour'
 import Passage from './Passage'
-import Radar from './Radar'
-import Tour from './Tour'
+import Pulpillo from './Pulpillo'
+import { TOUR_UI } from './tourData'
 
 const YEAR = new Date().getFullYear()
 
@@ -23,7 +23,7 @@ export default function App() {
       <Passage labels={{ plan: t.plan }} />
       <Header t={t} onToggle={() => setLang(lang === 'es' ? 'en' : 'es')} />
       <main>
-        <Hero t={t} lang={lang} />
+        <MapTour lang={lang} t={t} />
         <Roots t={t} />
         <section id="proyectos" className="section" data-wp={t.projectsLabel}>
           <SectionHead n="02" label={t.projectsLabel} title={t.projectsTitle} lead={t.projectsLead} />
@@ -51,7 +51,7 @@ export default function App() {
         <span>© {YEAR} {profile.name}</span>
         <span>{t.footer}</span>
       </footer>
-      <Tour lang={lang} />
+      <BackToMap lang={lang} />
     </>
   )
 }
@@ -76,72 +76,23 @@ function Header({ t, onToggle }: { t: Strings; onToggle: () => void }) {
   )
 }
 
-function Hero({ t, lang }: { t: Strings; lang: Lang }) {
-  const pos = useRef<HTMLElement>(null)
-  const ebl = useRef<HTMLElement>(null)
-  const utc = useRef<HTMLElement>(null)
-  const [booted, setBooted] = useState(false)
-
+/** Pulpillo flotante para volver al mapa cuando se ha bajado a leer el detalle. */
+function BackToMap({ lang }: { lang: Lang }) {
+  const [show, setShow] = useState(false)
+  const ref = useRef<IntersectionObserver | null>(null)
   useEffect(() => {
-    const id = setTimeout(() => setBooted(true), 1700)
-    const tick = () => {
-      if (utc.current) utc.current.textContent = new Date().toISOString().slice(11, 19)
-    }
-    tick()
-    const clock = setInterval(tick, 1000)
-    return () => {
-      clearTimeout(id)
-      clearInterval(clock)
-    }
+    const top = document.getElementById('top')
+    if (!top) return
+    ref.current = new IntersectionObserver(([e]) => setShow(!e.isIntersecting), { threshold: 0.05 })
+    ref.current.observe(top)
+    return () => ref.current?.disconnect()
   }, [])
-
-  const onReadout = useCallback((r: { brg: string; rng: string; lat: string; lon: string } | null) => {
-    if (pos.current) pos.current.textContent = r ? `${r.lat}  ${r.lon}` : '43°22.20′N  008°24.00′W'
-    if (ebl.current) ebl.current.textContent = r ? `${r.brg}  ${r.rng}` : '—'
-  }, [])
-
-  const onSelect = useCallback((id: string) => {
-    const el = document.getElementById(`p-${id}`)
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    el?.classList.add('ping')
-    setTimeout(() => el?.classList.remove('ping'), 1800)
-  }, [])
-
+  if (!show) return null
   return (
-    <section id="top" className="bridge">
-      <Radar targets={radarTargets} onReadout={onReadout} onSelect={onSelect} />
-      <p className={'radar-status' + (booted ? ' on' : '')}>
-        <span className="tx" />{booted ? t.radarStatus : t.radarBoot}
-      </p>
-      <div className="bridge-copy">
-        <Flags word={['H', 'E', 'B', 'E', 'R']} lang={lang} />
-        <div className="bridge-text">
-          <p className="eyebrow">{profile.name} · {t.role}</p>
-          <h1>
-            {t.heroTitle1}
-            <br />
-            {t.heroTitle2a}<em>{t.heroTitle2b}</em>{t.heroTitle2c}
-          </h1>
-          <p className="lead">{t.heroLead}</p>
-          <p className="now"><span className="dot" />{t.heroNow}</p>
-          <div className="actions">
-            <a className="btn primary" href="#proyectos">{t.seeProjects} ↓</a>
-            <a className="btn" href="#contacto">{t.contactMe}</a>
-            <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
-            <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
-          </div>
-          <p className="flags-hint">⚑ {t.flagsHint}</p>
-        </div>
-      </div>
-      <dl className="instruments">
-        <div><dt>{t.hudHdg}</dt><dd>000.0°</dd></div>
-        <div><dt>{t.hudSog}</dt><dd>12.0 kn</dd></div>
-        <div><dt>{t.hudUtc}</dt><dd ref={utc}>--:--:--</dd></div>
-        <div className="wide"><dt>{t.hudPos}</dt><dd ref={pos}>43°22.20′N  008°24.00′W</dd></div>
-        <div><dt>{t.hudEbl}</dt><dd ref={ebl}>—</dd></div>
-        <div className="hint"><dd>{t.radarHint}</dd></div>
-      </dl>
-    </section>
+    <a className="back-map" href="#top" aria-label={TOUR_UI[lang].back}>
+      <Pulpillo speaking={false} size={52} />
+      <span>{TOUR_UI[lang].back}</span>
+    </a>
   )
 }
 

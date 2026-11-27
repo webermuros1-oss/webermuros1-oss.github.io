@@ -273,17 +273,3 @@ export const integrations: { group: Text; items: Integration[] }[] = [
   },
 ]
 
-/** Ecos del radar de la portada: cada uno lleva a su proyecto. */
-export const radarTargets = [
-  { id: 'ponteben', name: 'PonteBen', brg: 32, rng: 0.62, cog: 250, vec: 0.6 },
-  { id: 'lumen', name: 'Lumen Cinema', brg: 78, rng: 0.82, cog: 300, vec: 0.5 },
-  { id: 'familia', name: 'Familia Segura', brg: 118, rng: 0.48, cog: 20, vec: 0.4 },
-  { id: 'entrevista', name: 'EntrevistaCV', brg: 160, rng: 0.75, cog: 340, vec: 0.7 },
-  { id: 'obd', name: 'OBDII', brg: 205, rng: 0.56, cog: 60, vec: 0.35 },
-  { id: 'parlare', name: 'AppParlare', brg: 238, rng: 0.86, cog: 100, vec: 0.5 },
-  { id: 'abyss', name: 'Project Abyss', brg: 276, rng: 0.66, cog: 140, vec: 0.55 },
-  { id: 'weather', name: 'PlusWeather', brg: 312, rng: 0.4, cog: 200, vec: 0.3 },
-  { id: 'meigas', name: 'Terra de Meigas', brg: 340, rng: 0.85, cog: 170, vec: 0.45 },
-  { id: 'moregames', name: 'moreGames', brg: 2, rng: 0.3, cog: 220, vec: 0.25 },
-  { id: 'gym', name: 'Gym API', brg: 140, rng: 0.92, cog: 280, vec: 0.4 },
-]
