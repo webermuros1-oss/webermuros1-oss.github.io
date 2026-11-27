@@ -139,6 +139,18 @@ export const TOUR_UI = {
     back: 'Volver al mapa',
     noVoice: 'Tu navegador no puede leer en voz alta: te lo pongo por escrito.',
     listen: 'Escuchar',
+    worldLabel: 'Mapa 3D de Galicia con las paradas del viaje',
+    introLead: 'Esta web es un viaje. Pulpillo, un pulpo gallego, te lleva por la costa de Galicia y en cada sitio te enseña una parte de mi trabajo. Te lo cuenta en voz alta.',
+    introPulpillo: '¡Ola! Ocho patas, ocho paradas. ¿Vamos?',
+    explore: 'Explorar por libre',
+    textMode: 'Versión texto',
+    tripMode: 'Viaje',
+    dragHint: 'Arrastra para girar Galicia · rueda o pellizco para acercar · pincha un sitio o a Pulpillo',
+    exploreHint: 'Gira el mapa con el ratón o el dedo y pincha en cualquier sitio. Si me pinchas a mí, te cuento algo de Galicia.',
+    askLabel: 'Pregúntale a Pulpillo',
+    openAll: 'Abrir todo',
+    backToTrip: 'Volver al viaje',
+    close: 'Cerrar',
   },
   en: {
     start: 'Start the tour with Pulpillo',
@@ -157,6 +169,18 @@ export const TOUR_UI = {
     back: 'Back to the map',
     noVoice: 'Your browser can’t read aloud, so I’ll show you the text.',
     listen: 'Listen',
+    worldLabel: '3D map of Galicia with the stops of the trip',
+    introLead: 'This website is a trip. Pulpillo, an octopus from Galicia, takes you along the Galician coast and shows you a part of my work in each place. And tells you about it out loud.',
+    introPulpillo: 'Hello! Eight legs, eight stops. Shall we go?',
+    explore: 'Explore freely',
+    textMode: 'Text version',
+    tripMode: 'Trip',
+    dragHint: 'Drag to turn Galicia · scroll or pinch to zoom · click a place or Pulpillo',
+    exploreHint: 'Turn the map with your mouse or finger and click any place. Click on me and I’ll tell you something about Galicia.',
+    askLabel: 'Ask Pulpillo',
+    openAll: 'Open it all',
+    backToTrip: 'Back to the trip',
+    close: 'Close',
   },
 }
 
@@ -164,3 +188,23 @@ export const TOUR_UI = {
 export function spoken(text: string, lang: Lang): string {
   return text.replace(/\bHeber\b/g, lang === 'es' ? 'Héber' : 'Ebber')
 }
+
+/** Preguntas rápidas a Pulpillo: cada una lleva a una parada (o a un dato curioso). */
+export const QUESTIONS: { es: string; en: string; stop: number }[] = [
+  { es: '¿Quién es Heber?', en: 'Who is Heber?', stop: 0 },
+  { es: '¿Qué ha hecho?', en: 'What has Heber built?', stop: 1 },
+  { es: '¿Dónde trabaja?', en: 'Where does Heber work?', stop: 2 },
+  { es: '¿Qué sabe hacer?', en: 'What can Heber do?', stop: 6 },
+  { es: '¿Cómo le contacto?', en: 'How do I get in touch?', stop: 7 },
+  { es: 'Cuéntame algo de Galicia', en: 'Tell me about Galicia', stop: -1 },
+]
+
+/** Lo que dice Pulpillo cuando le pinchan. */
+export const FACTS: Record<Lang, string>[] = [
+  { es: '¡Ay, cosquillas! Ocho patas, y todas con cosquillas.', en: 'Hey, that tickles! Eight legs, and all of them ticklish.' },
+  { es: 'Galicia tiene casi mil quinientos kilómetros de costa. ¡Hay sitio para muchos pulpos!', en: 'Galicia has almost fifteen hundred kilometres of coast. Plenty of room for octopuses!' },
+  { es: 'La Torre de Hércules es Patrimonio de la Humanidad desde 2009. Y sigue dando luz a los barcos.', en: 'The Tower of Hercules has been a World Heritage Site since 2009. And it still guides the ships.' },
+  { es: 'Los hórreos sirven para guardar el maíz lejos de la humedad y de los ratones.', en: 'Hórreos are granaries: they keep the corn away from damp and mice.' },
+  { es: 'Las islas Cíes son parte del Parque Nacional de las Islas Atlánticas. Para ir hay que pedir permiso.', en: 'The Cíes Islands are part of the Atlantic Islands National Park. You need a permit to visit.' },
+  { es: 'El pulpo á feira se sirve con aceite, sal y pimentón, en plato de madera. Yo prefiero que no me sirvan.', en: 'Pulpo á feira is served with olive oil, salt and paprika on a wooden plate. I’d rather not be served, thanks.' },
+]
