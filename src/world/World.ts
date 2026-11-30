@@ -172,7 +172,7 @@ export class World {
     if (this.disposed) return
     this.terrain = terrain
     this.scene.add(terrain.mesh)
-    const sea = buildSea(terrain.heightTex, SUN_DIR, quality)
+    const sea = buildSea(terrain.heightTex, terrain.edgeMask, SUN_DIR, quality)
     this.seaU = sea.uniforms
     this.scene.add(sea.mesh)
     STOPS.forEach((st, i) => {
@@ -401,7 +401,7 @@ export class World {
       const visible = near && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 0.92
       el.style.opacity = visible ? String(Math.min(1, Math.max(0.35, 900 / dist))) : '0'
       el.style.pointerEvents = visible ? 'auto' : 'none'
-      el.style.transform = `translate(${((v.x + 1) / 2) * r.width}px, ${((1 - v.y) / 2) * r.height}px) translate(-50%, -100%)`
+      el.style.transform = `translate(${((v.x + 1) / 2) * r.width}px, ${((1 - v.y) / 2) * r.height}px) translate(-50%, ${STOPS[i].labelBelow ? '12px' : '-100%'})`
     })
   }
 

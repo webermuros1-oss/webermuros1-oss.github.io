@@ -12,7 +12,7 @@ Salida (public/geo/):
   satelite.jpg  2048 px de ancho; satelite-1k.jpg para móviles
   parada-N.jpg  detalle de cada parada (zoom 13, unos 16 x 16 km), se carga al llegar
 
-Uso: python scripts/datos_galicia.py   (las teselas se guardan en .shots/tiles)
+Uso: python scripts/datos_galicia.py [--paradas]   (--paradas: solo el detalle; las teselas se guardan en .shots/tiles)
 """
 import io
 import math
@@ -64,7 +64,7 @@ def fetch(url, path):
 
 
 # Centro de cada parada (el sitio en tierra de src/tourData.ts) y el medio ancho del detalle.
-STOP_PINS = [(-8.235, 43.484), (-8.406, 43.386), (-8.51, 43.305), (-9.21, 43.16), (-9.27, 42.885), (-8.87, 42.565), (-8.905, 42.22), (-8.72, 42.24)]
+STOP_PINS = [(-9.058, 42.776), (-9.27, 42.885), (-9.21, 43.16), (-8.406, 43.386), (-8.395, 43.335), (-8.87, 42.565), (-8.905, 42.22), (-8.72, 42.24)]
 DETAIL_LON = 0.1
 DETAIL_LAT = 0.075
 
@@ -110,8 +110,20 @@ def reproject(src, tx0, ty0, z, out_w, box=None):
     return c
 
 
+def paradas():
+    print("Detalle de las paradas…")
+    for i, (lo, la) in enumerate(STOP_PINS):
+        box = (lo - DETAIL_LON, la - DETAIL_LAT, lo + DETAIL_LON, la + DETAIL_LAT)
+        det, dx0, dy0 = mosaic("sat", SAT_URL, 13, box)
+        d = reproject(det, dx0, dy0, 13, 1024, box)
+        Image.fromarray(np.clip(d, 0, 255).astype(np.uint8)).save(os.path.join(OUT, f"parada-{i}.jpg"), quality=82, optimize=True, progressive=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "--paradas" in sys.argv:
+        paradas()
+        return 0
     print("Elevación…")
     dem, tx0, ty0 = mosaic("dem", DEM_URL, 10)
     # Se decodifica antes de interpolar (interpolar los bytes codificados daría saltos).
@@ -132,12 +144,7 @@ def main():
     img = Image.fromarray(np.clip(s, 0, 255).astype(np.uint8))
     img.save(os.path.join(OUT, "satelite.jpg"), quality=84, optimize=True, progressive=True)
     img.resize((1024, int(round(1024 * ASPECT))), Image.LANCZOS).save(os.path.join(OUT, "satelite-1k.jpg"), quality=82, optimize=True, progressive=True)
-    print("Detalle de las paradas…")
-    for i, (lo, la) in enumerate(STOP_PINS):
-        box = (lo - DETAIL_LON, la - DETAIL_LAT, lo + DETAIL_LON, la + DETAIL_LAT)
-        det, dx0, dy0 = mosaic("sat", SAT_URL, 13, box)
-        d = reproject(det, dx0, dy0, 13, 1024, box)
-        Image.fromarray(np.clip(d, 0, 255).astype(np.uint8)).save(os.path.join(OUT, f"parada-{i}.jpg"), quality=82, optimize=True, progressive=True)
+    paradas()
     for f in ("relieve.png", "satelite.jpg", "satelite-1k.jpg") + tuple(f"parada-{i}.jpg" for i in range(len(STOP_PINS))):
         print(f"  {f}: {os.path.getsize(os.path.join(OUT, f)) / 1024:.0f} KB")
     return 0

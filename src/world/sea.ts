@@ -6,9 +6,11 @@ import { MAP_H, MAP_W } from '../galiciaGeo'
  * poco fondo, azul marino mar adentro), espuma en la orilla, reflejo del sol y
  * del cielo según el ángulo de la mirada. Usa la niebla de la escena.
  */
-export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, quality: number) {
+export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunDir: THREE.Vector3, quality: number) {
   const size = 3200
-  const seg = Math.round(220 * quality)
+  // La superficie es plana: a esta escala (1 unidad ≈ 260 m) las olas no se ven
+  // como relieve; el oleaje se hace en la normal, en el fragmento.
+  const seg = Math.max(8, Math.round(24 * quality))
   const geo = new THREE.PlaneGeometry(size, size, seg, seg)
   geo.rotateX(-Math.PI / 2)
   const uniforms = THREE.UniformsUtils.merge([
@@ -16,6 +18,7 @@ export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, qualit
     {
       uTime: { value: 0 },
       uHeight: { value: heightTex },
+      uEdge: { value: edgeMask },
       uMap: { value: new THREE.Vector2(MAP_W, MAP_H) },
       uSun: { value: sunDir.clone().normalize() },
       uShallow: { value: new THREE.Color('#3b8f8c') },
@@ -31,22 +34,10 @@ export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, qualit
     fog: true,
     transparent: true,
     vertexShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uCalm;
       varying vec3 vWorld;
-      varying vec3 vNormal;
       #include <fog_pars_vertex>
-      float wave(vec2 p, vec2 d, float f, float s) { return sin(dot(p, d) * f + uTime * s); }
       void main() {
-        vec3 p = position;
-        float a = (1.0 - uCalm) * 0.15;
-        float h = (wave(p.xz, vec2(0.8, 0.6), 0.05, 1.1) * 0.35 + wave(p.xz, vec2(-0.5, 0.86), 0.09, 1.7) * 0.18 + wave(p.xz, vec2(0.2, -1.0), 0.17, 2.3) * 0.08) * a;
-        p.y += h;
-        float e = 0.5;
-        float hx = (wave(p.xz + vec2(e, 0.0), vec2(0.8, 0.6), 0.05, 1.1) * 0.35 + wave(p.xz + vec2(e, 0.0), vec2(-0.5, 0.86), 0.09, 1.7) * 0.18) * a;
-        float hz = (wave(p.xz + vec2(0.0, e), vec2(0.8, 0.6), 0.05, 1.1) * 0.35 + wave(p.xz + vec2(0.0, e), vec2(-0.5, 0.86), 0.09, 1.7) * 0.18) * a;
-        vNormal = normalize(vec3(h - hx, e, h - hz));
-        vec4 world = modelMatrix * vec4(p, 1.0);
+        vec4 world = modelMatrix * vec4(position, 1.0);
         vWorld = world.xyz;
         vec4 mvPosition = viewMatrix * world;
         gl_Position = projectionMatrix * mvPosition;
@@ -55,6 +46,7 @@ export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, qualit
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D uHeight;
+      uniform sampler2D uEdge;
       uniform vec2 uMap;
       uniform vec3 uSun;
       uniform vec3 uShallow;
@@ -63,35 +55,81 @@ export function buildSea(heightTex: THREE.Texture, sunDir: THREE.Vector3, qualit
       uniform vec3 uSky;
       uniform vec3 uZenith;
       uniform float uTime;
+      uniform float uCalm;
       varying vec3 vWorld;
-      varying vec3 vNormal;
       #include <fog_pars_fragment>
+
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      // Ruido suave con su gradiente (para sacar la normal sin bandas).
+      vec3 noiseD(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        vec2 du = 6.0 * f * (1.0 - f);
+        float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+        float v = a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
+        vec2 g = du * vec2(b - a + (a - b - c + d) * u.y, c - a + (a - b - c + d) * u.x);
+        return vec3(v, g);
+      }
+      // Oleaje: varias capas que se mueven despacio en direcciones distintas.
+      // Cada capa se apaga cuando es más fina que un píxel (si no, centellea).
+      vec2 swell(vec2 p, float t, float px) {
+        vec2 g = vec2(0.0);
+        float amp = 1.0;
+        float freq = 0.55;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        vec2 drift = vec2(0.09, 0.05);
+        for (int k = 0; k < 5; k++) {
+          float fade = 1.0 - smoothstep(0.25, 0.6, px * freq);
+          g += noiseD(p * freq + drift * t * (1.0 + float(k) * 0.35)).yz * amp * freq * fade;
+          p = rot * p;
+          drift = vec2(-drift.y, drift.x) * 1.15;
+          amp *= 0.5;
+          freq *= 2.1;
+        }
+        return g;
+      }
+
       void main() {
         vec2 uv = (vWorld.xz + uMap * 0.5) / uMap;
         float ground = -30.0;
-        if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ground = texture2D(uHeight, uv).r * 80.0 - 40.0;
+        float edge = 0.0;
+        if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
+          ground = texture2D(uHeight, uv).r * 80.0 - 40.0;
+          edge = texture2D(uEdge, vec2(uv.x, 1.0 - uv.y)).g; // el lienzo va con flipY
+        }
+        // Fuera del contorno del mapa, mar abierto (sin orillas falsas).
+        ground = mix(-30.0, ground, edge);
         float depth = clamp(-ground, 0.0, 40.0);
-        vec3 col = mix(uShallow, uMid, smoothstep(0.0, 0.45, depth));
-        col = mix(col, uDeep, smoothstep(0.45, 1.5, depth));
+        // Turquesa solo pegado a la costa; la plataforma se oscurece poco a poco.
+        vec3 col = mix(uShallow, uMid, smoothstep(0.0, 0.18, depth));
+        col = mix(col, uDeep, smoothstep(0.15, 1.6, depth));
+
         vec3 viewDir = normalize(cameraPosition - vWorld);
-        // Ondulación fina (solo en la normal): la superficie no es un espejo liso.
-        vec2 q = vWorld.xz * 1.3;
-        vec3 ripple = vec3(sin(q.x * 1.7 + uTime * 1.9) + sin(q.x * 3.1 - q.y * 2.3 + uTime * 2.6) * 0.5, 0.0, cos(q.y * 1.9 - uTime * 1.6) + cos(q.y * 3.7 + q.x * 1.3 + uTime * 2.2) * 0.5) * 0.06;
-        // A lo lejos la ondulación se apaga (si no, dibuja un patrón de cuadros).
-        float camDist = length(cameraPosition - vWorld);
-        vec3 n = normalize(vNormal + ripple * 0.5 * smoothstep(140.0, 30.0, camDist));
+        float t = uTime * (1.0 - uCalm);
+        float px = length(fwidth(vWorld.xz));
+        vec2 g = swell(vWorld.xz, t, px);
+        // Menos oleaje en aguas someras y protegidas (rías), más mar adentro.
+        float strength = mix(0.07, 0.14, smoothstep(0.2, 2.0, depth));
+        vec3 n = normalize(vec3(-g.x * strength, 1.0, -g.y * strength));
+
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, viewDir), 0.0), 5.0);
-        // Reflejo del cielo: horizonte cálido, cénit azul.
         vec3 r = reflect(-viewDir, n);
         vec3 skyCol = mix(uSky, uZenith, smoothstep(0.02, 0.5, r.y));
-        col = mix(col, skyCol, clamp(fres, 0.0, 0.85));
+        col = mix(col, skyCol, clamp(fres, 0.0, 0.8));
+        // Brillo del sol: un punto fino y un halo amplio que se rompe con el oleaje.
         vec3 h = normalize(viewDir + uSun);
-        float spec = pow(max(dot(n, h), 0.0), 180.0);
-        col += vec3(1.0, 0.85, 0.65) * spec * 0.8;
-        // Espuma donde el fondo casi toca la superficie.
-        float foam = smoothstep(0.07, 0.0, depth) * (0.55 + 0.45 * sin(uTime * 2.0 + vWorld.x * 2.0 + vWorld.z * 1.4));
-        col = mix(col, vec3(0.9, 0.94, 0.95), foam * 0.45);
-        float alpha = mix(0.55, 1.0, smoothstep(0.0, 0.6, depth));
+        float nh = max(dot(n, h), 0.0);
+        col += vec3(1.0, 0.85, 0.65) * (pow(nh, 400.0) * 0.9 + pow(nh, 40.0) * 0.08);
+
+        // Espuma en la orilla: a manchas que vienen y van, no en franjas.
+        float shore = smoothstep(0.09, 0.0, depth);
+        float foamN = noiseD(vWorld.xz * 2.2 + vec2(t * 0.15, -t * 0.1)).x * 0.6 + noiseD(vWorld.xz * 5.0 - vec2(t * 0.2, t * 0.12)).x * 0.4;
+        float pulse = 0.5 + 0.5 * sin(t * 0.8 - depth * 40.0);
+        float foam = shore * smoothstep(0.35, 0.75, foamN * (0.6 + 0.4 * pulse) + shore * 0.3);
+        col = mix(col, vec3(0.9, 0.94, 0.95), foam * 0.5);
+
+        float alpha = mix(0.6, 1.0, smoothstep(0.0, 0.15, depth));
         gl_FragColor = vec4(col, alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { pulpilloPortrait } from './world/portrait'
+
 /**
  * Iconos de línea (trazo de 1,8 px, heredan el color del texto). Sustituyen a
  * los emojis para que la interfaz sea sobria.
@@ -25,16 +28,19 @@ export const IconMail = (p: P) => <Svg {...p}><rect x="3" y="5" width="18" heigh
 export const IconGlobe = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></Svg>
 
 /** Pulpillo en la interfaz: silueta de pulpo de línea; si habla, ondas de sonido. */
+/** Insignia de Pulpillo: el retrato del mismo pulpo 3D del viaje. */
 export function OctoBadge({ speaking, size = 52 }: { speaking: boolean; size?: number }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    let alive = true
+    void pulpilloPortrait().then((url) => alive && setSrc(url))
+    return () => {
+      alive = false
+    }
+  }, [])
   return (
     <span className={'octo-badge' + (speaking ? ' speaking' : '')} style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 48 48" width={size * 0.66} height={size * 0.66} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M24 5c-6.5 0-10 4.6-10 10.4 0 3.6 1.6 6.2 3.4 8.1" />
-        <path d="M24 5c6.5 0 10 4.6 10 10.4 0 3.6-1.6 6.2-3.4 8.1" />
-        <circle cx="19.5" cy="18" r="1.3" fill="currentColor" stroke="none" />
-        <circle cx="28.5" cy="18" r="1.3" fill="currentColor" stroke="none" />
-        <path d="M17.4 23.5c-3 2.5-7.4 4-10.4 3.3M19.5 25c-2 4-5.5 8-9.5 9M22 26c-.8 5-2.2 10-5.5 13M26 26c.8 5 2.2 10 5.5 13M28.5 25c2 4 5.5 8 9.5 9M30.6 23.5c3 2.5 7.4 4 10.4 3.3" />
-      </svg>
+      {src ? <img src={src} alt="" width={size} height={size} /> : null}
       <i />
     </span>
   )

@@ -34,6 +34,8 @@ export interface Terrain {
   heightAt: (x: number, z: number) => number
   /** Altura (en bytes, de -40 a +40 unidades) para que el mar sepa la profundidad. */
   heightTex: THREE.DataTexture
+  /** Borde del mapa: blanco dentro, negro fuera, irregular y difuminado (lo usa también el mar). */
+  edgeMask: THREE.CanvasTexture
   /** Foto de detalle de una parada, encima del relieve (se carga al llegar). */
   detail: (i: number, lon: number, lat: number) => Promise<THREE.Mesh>
 }
@@ -54,10 +56,6 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   const meters = new Float32Array(DW * DH)
   for (let i = 0; i < DW * DH; i++) meters[i] = ((px[i * 4] * 256 + px[i * 4 + 1]) / 65535) * 2600 - 400
 
-  const smooth = (a: number, b: number, x: number) => {
-    const t = Math.min(Math.max((x - a) / (b - a), 0), 1)
-    return t * t * (3 - 2 * t)
-  }
   const raw = (x: number, z: number) => {
     const u = ((x + MAP_W / 2) / MAP_W) * (DW - 1)
     const v = ((z + MAP_H / 2) / MAP_H) * (DH - 1)
@@ -72,15 +70,46 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
     const d = meters[(y0 + 1) * DW + x0 + 1]
     return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy
   }
+  // ---------------------------------------------- Borde: el mapa se funde con el fondo
+  // En vez de cortarse en un rectángulo, la tierra se hunde bajo el mar con un contorno irregular.
+  // Margen (en unidades del mapa) por lado: al oeste hay mar abierto, el resto pega a Galicia.
+  const MW = 512
+  const MH = Math.round((MW * MAP_H) / MAP_W)
+  const mc = document.createElement('canvas')
+  mc.width = MW
+  mc.height = MH
+  const mctx = mc.getContext('2d') as CanvasRenderingContext2D
+  mctx.fillStyle = '#000'
+  mctx.fillRect(0, 0, MW, MH)
+  const k = MW / MAP_W
+  const inset = { left: 70 * k, right: 22 * k, top: 26 * k, bottom: 18 * k }
+  const wob = (t: number, amp: number) => (Math.sin(t * 0.045) * 0.5 + Math.sin(t * 0.11 + 1.3) * 0.3 + Math.sin(t * 0.27 + 2.1) * 0.2) * amp
+  mctx.beginPath()
+  for (let x = 0; x <= MW; x += 4) mctx.lineTo(x, inset.top + wob(x, 7))
+  for (let y = 0; y <= MH; y += 4) mctx.lineTo(MW - inset.right - wob(y + 300, 6), y)
+  for (let x = MW; x >= 0; x -= 4) mctx.lineTo(x, MH - inset.bottom - wob(x + 700, 5))
+  for (let y = MH; y >= 0; y -= 4) mctx.lineTo(inset.left + wob(y + 1100, 14), y)
+  mctx.closePath()
+  mctx.filter = 'blur(14px)'
+  mctx.fillStyle = '#fff'
+  mctx.fill()
+  const edgeMask = new THREE.CanvasTexture(mc)
+  edgeMask.wrapS = edgeMask.wrapT = THREE.ClampToEdgeWrapping
+
+  const maskPx = mctx.getImageData(0, 0, MW, MH).data
+  const maskAt = (x: number, z: number) => {
+    const u = Math.round(((x + MAP_W / 2) / MAP_W) * (MW - 1))
+    const v = Math.round(((z + MAP_H / 2) / MAP_H) * (MH - 1))
+    if (u < 0 || v < 0 || u >= MW || v >= MH) return 0
+    return maskPx[(v * MW + u) * 4 + 1] / 255
+  }
+
   const heightAt = (x: number, z: number) => {
     // El fondo del mar se suaviza (no hace falta tanto detalle) y la tierra se exagera.
     const m = raw(x, z)
-    let h = m > 0 ? m * VERTICAL + 0.15 : Math.max(m, -400) * VERTICAL * 0.35
-    // Hacia los bordes del mapa, todo baja al fondo (la niebla lo tapa).
-    const edge = Math.min(MAP_W / 2 - Math.abs(x), MAP_H / 2 - Math.abs(z))
-    const f = smooth(0, 150, edge)
-    h = h * f - (1 - f) * 6
-    return h
+    const h = m > 0 ? m * VERTICAL + 0.15 : Math.max(m, -400) * VERTICAL * 0.35
+    const e = maskAt(x, z)
+    return e >= 1 ? h : h * e - (1 - e) * 8
   }
 
   // ---------------------------------------------- Foto: Galicia a pleno color, lo de fuera algo apagado
@@ -93,7 +122,7 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   veil.width = sat.width
   veil.height = sat.height
   const vctx = veil.getContext('2d') as CanvasRenderingContext2D
-  vctx.fillStyle = 'rgba(4, 12, 22, 0.42)'
+  vctx.fillStyle = 'rgba(4, 12, 22, 0.25)'
   vctx.fillRect(0, 0, veil.width, veil.height)
   vctx.globalCompositeOperation = 'destination-out'
   vctx.filter = 'blur(6px)'
@@ -101,12 +130,6 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   vctx.fillStyle = '#000'
   for (const p of PROVINCES) vctx.fill(new Path2D(p.d))
   tctx.drawImage(veil, 0, 0)
-  // Viñeta hacia los bordes.
-  const g = tctx.createRadialGradient(tc.width * 0.42, tc.height * 0.5, tc.width * 0.35, tc.width * 0.5, tc.height * 0.5, tc.width * 0.78)
-  g.addColorStop(0, 'rgba(3, 10, 20, 0)')
-  g.addColorStop(1, 'rgba(3, 10, 20, 0.85)')
-  tctx.fillStyle = g
-  tctx.fillRect(0, 0, tc.width, tc.height)
   const tex = new THREE.CanvasTexture(tc)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = anisotropy
@@ -126,13 +149,41 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   // ---------------------------------------------- Profundidad para el mar
   const TW = 384
   const TH = Math.round((TW * MAP_H) / MAP_W)
-  const data = new Uint8Array(TW * TH)
+  const hs = new Float32Array(TW * TH)
   for (let j = 0; j < TH; j++) {
     for (let i = 0; i < TW; i++) {
       const x = (i / (TW - 1)) * MAP_W - MAP_W / 2
       const z = (j / (TH - 1)) * MAP_H - MAP_H / 2
-      data[j * TW + i] = Math.round(Math.min(Math.max((heightAt(x, z) + 40) / 80, 0), 1) * 255)
+      hs[j * TW + i] = heightAt(x, z)
     }
+  }
+  // Los datos del fondo marino son de poca resolución y dibujan escalones: mar
+  // adentro se suaviza (desenfoque de caja en dos pasadas); cerca de la costa no.
+  const blur = (src: Float32Array, dx: number, dy: number, r: number) => {
+    const out = new Float32Array(src.length)
+    for (let j = 0; j < TH; j++) {
+      for (let i = 0; i < TW; i++) {
+        let sum = 0
+        let n = 0
+        for (let k = -r; k <= r; k++) {
+          const ii = i + k * dx
+          const jj = j + k * dy
+          if (ii < 0 || jj < 0 || ii >= TW || jj >= TH) continue
+          sum += src[jj * TW + ii]
+          n++
+        }
+        out[j * TW + i] = sum / n
+      }
+    }
+    return out
+  }
+  let soft = hs
+  for (let pass = 0; pass < 2; pass++) soft = blur(blur(soft, 1, 0, 5), 0, 1, 5)
+  const data = new Uint8Array(TW * TH)
+  for (let k = 0; k < TW * TH; k++) {
+    const w = Math.min(Math.max((-hs[k] - 0.15) / 0.5, 0), 1)
+    const h = hs[k] * (1 - w) + Math.min(soft[k], -0.05) * w
+    data[k] = Math.round(Math.min(Math.max((h + 40) / 80, 0), 1) * 255)
   }
   const heightTex = new THREE.DataTexture(data, TW, TH, THREE.RedFormat, THREE.UnsignedByteType)
   heightTex.magFilter = THREE.LinearFilter
@@ -188,5 +239,5 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
     return p
   }
 
-  return { mesh, heightAt, heightTex, detail }
+  return { mesh, heightAt, heightTex, edgeMask, detail }
 }

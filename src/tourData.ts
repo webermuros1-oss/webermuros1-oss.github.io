@@ -18,6 +18,8 @@ export interface Stop {
   pin: [number, number]
   /** Mar por el que llega Pulpillo desde la parada anterior. */
   route: [number, number][]
+  /** La etiqueta va debajo del sitio (cuando otra parada queda justo encima). */
+  labelBelow?: boolean
   title: Record<Lang, string>
   text: Record<Lang, string>
 }
@@ -26,37 +28,25 @@ export const STOPS: Stop[] = [
   {
     kind: 'welcome',
     section: 'raices',
-    place: 'Ferrol',
-    pin: [-8.235, 43.484],
-    route: [[-8.33, 43.53]],
+    place: 'Muros',
+    pin: [-9.058, 42.776],
+    route: [[-9.05, 42.755]],
     title: { es: 'Benvida a bordo', en: 'Welcome aboard' },
     text: {
-      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Tengo ocho patas, así que te enseño ocho sitios de Galicia y, en cada uno, una parte del trabajo de Heber. Salimos de Ferrol, ciudad de barcos. Heber también viene del mar: fue mecánico naval en la marina mercante, en la sala de máquinas. Hoy es desarrollador full stack.',
-      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I have eight legs, so I’ll show you eight places in Galicia, and in each one, a part of Heber’s work. We set off from Ferrol, a town of ships. Heber also comes from the sea: a marine engineer in the merchant navy, working in the engine room. Today, Heber is a full stack developer.',
+      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Tengo ocho patas, así que te enseño ocho sitios de Galicia y, en cada uno, una parte del trabajo de Heber. Salimos de Muros, el pueblo marinero de Heber, en A Coruña. Heber también viene del mar: fue mecánico naval en la marina mercante, en la sala de máquinas. Hoy es desarrollador full stack.',
+      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I have eight legs, so I’ll show you eight places in Galicia, and in each one, a part of Heber’s work. We set off from Muros, Heber’s fishing village on the coast of A Coruña. Heber also comes from the sea: a marine engineer in the merchant navy, working in the engine room. Today, Heber is a full stack developer.',
     },
   },
   {
     kind: 'projects',
     section: 'proyectos',
-    place: 'Torre de Hércules · A Coruña',
-    pin: [-8.406, 43.386],
-    route: [[-8.33, 43.53], [-8.4, 43.47], [-8.42, 43.425]],
+    place: 'Fisterra',
+    pin: [-9.27, 42.885],
+    route: [[-9.05, 42.755], [-9.1, 42.73], [-9.2, 42.74], [-9.3, 42.8], [-9.38, 42.89]],
     title: { es: 'El faro de su trabajo', en: 'The lighthouse of the work' },
     text: {
-      es: 'Esta es la Torre de Hércules, el faro romano más antiguo que sigue encendido. Aquí brillan los proyectos de Heber. El primero, PonteBen, es una aplicación de verdad para una clínica. Guarda los datos en Supabase y está funcionando en internet.',
-      en: 'This is the Tower of Hercules, the oldest Roman lighthouse still working. Here shine Heber’s projects. The first one, PonteBen, is a real app for a clinic. It stores its data in Supabase and it is live on the internet.',
-    },
-  },
-  {
-    kind: 'experience',
-    section: 'bitacora',
-    place: 'Arteixo',
-    pin: [-8.51, 43.305],
-    route: [[-8.42, 43.425], [-8.5, 43.4], [-8.56, 43.355]],
-    title: { es: 'Diario de a bordo', en: 'Logbook' },
-    text: {
-      es: 'Llegamos a Arteixo, donde Inditex tiene su sede. El camino de Heber: primero el mar, como mecánico naval; luego un curso intensivo de programación, y ahora hace prácticas en Inditex como desarrollador full stack.',
-      en: 'We arrive in Arteixo, home of Inditex. Heber’s journey: first the sea, as a marine engineer; then an intensive coding course, and now an internship at Inditex as a full stack developer.',
+      es: 'Este es el faro de Fisterra, que los romanos creían el fin del mundo. Aquí brillan los proyectos de Heber. El primero, PonteBen, es una aplicación de verdad para una clínica. Guarda los datos en Supabase y está funcionando en internet.',
+      en: 'This is the Fisterra lighthouse: the Romans believed the world ended here. Here shine Heber’s projects. The first one, PonteBen, is a real app for a clinic. It stores its data in Supabase and it is live on the internet.',
     },
   },
   {
@@ -64,7 +54,7 @@ export const STOPS: Stop[] = [
     section: 'juegos',
     place: 'Costa da Morte',
     pin: [-9.21, 43.16],
-    route: [[-8.56, 43.355], [-8.85, 43.39], [-9.12, 43.29], [-9.3, 43.19]],
+    route: [[-9.38, 42.89], [-9.4, 43.03], [-9.3, 43.19]],
     title: { es: 'Leyendas y videojuegos', en: 'Legends and video games' },
     text: {
       es: 'Esta es la Costa da Morte, con sus faros y sus naufragios. En su tiempo libre, Heber hace videojuegos. Uno de ellos pasa justo aquí, con meigas y monstruos de las leyendas gallegas.',
@@ -74,13 +64,26 @@ export const STOPS: Stop[] = [
   {
     kind: 'ai',
     section: 'ia',
-    place: 'Fisterra',
-    pin: [-9.27, 42.885],
-    route: [[-9.3, 43.19], [-9.4, 43.03], [-9.38, 42.89]],
-    title: { es: 'Más allá del fin del mundo', en: 'Beyond the end of the world' },
+    place: 'Torre de Hércules · A Coruña',
+    pin: [-8.406, 43.386],
+    route: [[-9.3, 43.19], [-9.12, 43.29], [-8.85, 43.39], [-8.56, 43.355], [-8.5, 43.4], [-8.42, 43.425]],
+    title: { es: 'El faro más antiguo, la herramienta más nueva', en: 'The oldest lighthouse, the newest tool' },
     text: {
-      es: 'Fisterra: los romanos creían que aquí se acababa el mundo. Hoy hay un mundo nuevo, la inteligencia artificial. Esta web está hecha con IA. La IA es la tripulación, que hace el trabajo pesado. Heber es el capitán: decide el rumbo y lo revisa todo.',
-      en: 'Fisterra: the Romans believed the world ended here. Today there is a new world: artificial intelligence. This website was made with AI. The AI is the crew that does the heavy work. Heber is the captain: setting the course and checking everything.',
+      es: 'Esta es la Torre de Hércules, el faro romano más antiguo que sigue encendido. Lo más antiguo, junto a lo más nuevo: la inteligencia artificial. Esta web está hecha con IA. La IA es la tripulación, que hace el trabajo pesado. Heber es el capitán: decide el rumbo y lo revisa todo.',
+      en: 'This is the Tower of Hercules, the oldest Roman lighthouse still working. The oldest thing, next to the newest: artificial intelligence. This website was made with AI. The AI is the crew that does the heavy work. Heber is the captain: setting the course and checking everything.',
+    },
+  },
+  {
+    kind: 'experience',
+    section: 'bitacora',
+    place: 'A Coruña · la Laboral',
+    pin: [-8.395, 43.335],
+    labelBelow: true,
+    route: [[-8.42, 43.425], [-8.37, 43.4], [-8.372, 43.385], [-8.365, 43.37]],
+    title: { es: 'Diario de a bordo', en: 'Logbook' },
+    text: {
+      es: 'Entramos en A Coruña. Aquí, en la Laboral, se formó Heber para ir al mar. Su camino: primero el mar, como mecánico naval; luego un curso intensivo de programación, y ahora hace prácticas en Inditex, aquí al lado, en Arteixo, como desarrollador full stack.',
+      en: 'We sail into A Coruña. Here, at the Laboral, Heber trained to go to sea. The journey: first the sea, as a marine engineer; then an intensive coding course, and now an internship at Inditex, right next door in Arteixo, as a full stack developer.',
     },
   },
   {
@@ -88,7 +91,7 @@ export const STOPS: Stop[] = [
     section: 'integraciones',
     place: 'Ría de Arousa',
     pin: [-8.87, 42.565],
-    route: [[-9.38, 42.89], [-9.2, 42.7], [-9.05, 42.5], [-8.93, 42.53]],
+    route: [[-8.365, 43.37], [-8.37, 43.4], [-8.45, 43.44], [-8.85, 43.42], [-9.2, 43.27], [-9.45, 43.03], [-9.42, 42.85], [-9.22, 42.68], [-9.05, 42.5], [-8.93, 42.53]],
     title: { es: 'Todo bien conectado', en: 'Everything well connected' },
     text: {
       es: 'Estamos en la ría de Arousa, llena de bateas de mejillón. Cada batea son muchas piezas bien atadas. Así trabaja Heber: conecta la base de datos, la inteligencia artificial, los correos, los avisos al móvil y la publicación en internet.',
@@ -195,7 +198,7 @@ export function spoken(text: string, lang: Lang): string {
 export const QUESTIONS: { es: string; en: string; stop: number }[] = [
   { es: '¿Quién es Heber?', en: 'Who is Heber?', stop: 0 },
   { es: '¿Qué ha hecho?', en: 'What has Heber built?', stop: 1 },
-  { es: '¿Dónde trabaja?', en: 'Where does Heber work?', stop: 2 },
+  { es: '¿Dónde trabaja?', en: 'Where does Heber work?', stop: 4 },
   { es: '¿Qué sabe hacer?', en: 'What can Heber do?', stop: 6 },
   { es: '¿Cómo le contacto?', en: 'How do I get in touch?', stop: 7 },
   { es: 'Cuéntame algo de Galicia', en: 'Tell me about Galicia', stop: -1 },
