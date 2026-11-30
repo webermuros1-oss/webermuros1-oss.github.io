@@ -27,6 +27,31 @@ function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
   )
 }
 
+/**
+ * Trozos para la voz: frase a frase y, si una frase es larga, partida en las
+ * comas o los dos puntos. Algunas voces del navegador cortan los textos largos
+ * a medias y dejan de hablar.
+ */
+function chunks(text: string, max = 110): string[] {
+  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((p) => p.trim()).filter(Boolean) ?? [text]
+  const out: string[] = []
+  for (const s of sentences) {
+    if (s.length <= max) {
+      out.push(s)
+      continue
+    }
+    let cur = ''
+    for (const piece of s.split(/(?<=[,:;])\s+/)) {
+      if (cur && (cur + ' ' + piece).length > max) {
+        out.push(cur)
+        cur = piece
+      } else cur = cur ? cur + ' ' + piece : piece
+    }
+    if (cur) out.push(cur)
+  }
+  return out
+}
+
 // ------------------------------------------------------------ Postal (lo esencial de cada parada)
 function Postcard({ kind, lang, t }: { kind: StopKind; lang: Lang; t: Strings }) {
   switch (kind) {
@@ -175,7 +200,7 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
         timer.current = window.setTimeout(() => my === token.current && done(), readMs)
         return
       }
-      const parts = spoken(text, lang).match(/[^.!?¡¿]+[.!?]+|[^.!?]+$/g)?.map((p) => p.trim()).filter(Boolean) ?? [text]
+      const parts = chunks(spoken(text, lang))
       const v = pickVoice(lang)
       let begun = false
       parts.forEach((part, k) => {
@@ -189,16 +214,21 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
           if (my === token.current) setSpeaking(true)
         }
         if (k === parts.length - 1) {
-          u.onend = () => {
+          const finish = () => {
             if (my !== token.current) return
             setSpeaking(false)
             done()
+          }
+          u.onend = finish
+          u.onerror = (e) => {
+            if (e.error !== 'interrupted' && e.error !== 'canceled') finish()
           }
         }
         window.speechSynthesis.speak(u)
       })
       timer.current = window.setTimeout(() => {
-        if (!begun && my === token.current) {
+        // Solo si de verdad no ha empezado a hablar (hay voces que no avisan con onstart).
+        if (!begun && !window.speechSynthesis.speaking && my === token.current) {
           window.speechSynthesis.cancel()
           timer.current = window.setTimeout(() => my === token.current && done(), readMs)
         }
