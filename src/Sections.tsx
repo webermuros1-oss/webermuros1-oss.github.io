@@ -146,16 +146,7 @@ export function Crew({ t }: { t: Strings }) {
   return (
     <section id="ia" className="section">
       <SectionHead n="04" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
-      <div className="crew">
-        <div className="crew-col mine">
-          <h3>{t.aiMine}</h3>
-          <ul className="points">{t.aiMineItems.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-        <div className="crew-col">
-          <h3>{t.aiCrew}</h3>
-          <ul className="points">{t.aiCrewItems.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-      </div>
+      <p className="motto">{t.aiMotto}</p>
     </section>
   )
 }

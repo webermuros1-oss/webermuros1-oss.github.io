@@ -120,13 +120,7 @@ main, .header, .footer { position: relative; z-index: 1; }
 .int-group em { grid-column: 2; font: normal .74rem var(--mono); color: var(--sea); }
 
 /* ---------------------------------------------------------------- Tripulación (IA) */
-.crew { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.crew-col { padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.crew-col.mine { border-color: #5a4524; background: linear-gradient(160deg, rgba(217, 168, 91, 0.1), var(--panel) 55%); }
-.crew-col h3 { font-size: 1.2rem; margin-bottom: 14px; }
-.crew-col.mine h3 { color: var(--brass); }
-.crew-col .points li { color: #c0cbda; }
-.crew-col.mine .points li::before { background: var(--brass); }
+.motto { margin: 8px 0 0; font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 700; line-height: 1.2; color: var(--brass); }
 
 /* ---------------------------------------------------------------- Bitácora */
 .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 1px dashed var(--line-2); display: grid; gap: 30px; }
@@ -161,7 +155,7 @@ main, .header, .footer { position: relative; z-index: 1; }
 @media (max-width: 900px) {
   .nav { display: none; }
   .lang { margin-left: auto; }
-  .projects, .integrations, .crew, .roots-grid { grid-template-columns: 1fr; }
+  .projects, .integrations, .roots-grid { grid-template-columns: 1fr; }
   .card.featured { display: flex; }
   .card.featured .media { aspect-ratio: 16 / 10; min-height: 0; }
   .int-group li { grid-template-columns: 1fr; }
@@ -207,7 +201,7 @@ html.text-bigger { font-size: 125%; }
 html.contrast { --panel: #000; --panel-solid: #000; --muted: #e6e6e6; --line: #8a8a8a; --line-2: #c8c8c8; --sea: #7ff3ff; --brass: #ffc06b; }
 html.contrast body { background: #000; }
 html.contrast .summary, html.contrast .points li, html.contrast .lead, html.contrast .section-lead, html.contrast .roots-text p, html.contrast .int-group span, html.contrast .chips li { color: #fff; }
-html.contrast .card, html.contrast .int-group, html.contrast .skill-group, html.contrast .crew-col, html.contrast .timeline > li, html.contrast .roots-text, html.contrast .postcard, html.contrast .narrator, html.contrast .intro, html.contrast .pc-projects li, html.contrast .pc-crew > div { background: #000; border-color: #c8c8c8; }
+html.contrast .card, html.contrast .int-group, html.contrast .skill-group, html.contrast .timeline > li, html.contrast .roots-text, html.contrast .postcard, html.contrast .narrator, html.contrast .intro, html.contrast .pc-projects li { background: #000; border-color: #c8c8c8; }
 html.contrast .narr-caption { color: #fff; }
 html.contrast a:focus-visible, html.contrast button:focus-visible { outline: 3px solid #ffe14d; outline-offset: 2px; }
 
@@ -246,12 +240,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .pc-games img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .pc-games strong { display: block; margin-top: 8px; }
 .pc-games span { font-size: .8rem; color: var(--muted); }
-.pc-crew { display: grid; gap: 10px; }
-.pc-crew > div { padding: 12px 14px; border-radius: 12px; background: #0a1729; border: 1px solid var(--line); }
-.pc-crew > div.mine { border-color: #5a4524; }
-.pc-crew strong { display: block; margin-bottom: 6px; }
-.pc-crew .mine strong { color: var(--brass); }
-.pc-crew ul { display: grid; gap: 4px; padding-left: 16px; list-style: disc; color: #c3cfdd; font-size: .9rem; }
 .pc-groups { display: grid; gap: 12px; }
 .pc-groups strong { display: block; font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin-bottom: 6px; }
 .pc-contact .email { font-size: clamp(1.2rem, 2.2vw, 1.6rem); margin: 6px 0 18px; display: inline-block; }
@@ -379,3 +367,5 @@ html.mode-trip .header { position: fixed; left: 0; right: 0; top: 0; background:
 .credits a { color: inherit; }
 .journey.started .credits { right: 450px; }
 @media (max-width: 900px) { .credits { display: none; } }
+
+.pc-motto { margin: 4px 0 0; font-size: 1.35rem; font-weight: 700; line-height: 1.3; color: #ffd9a8; }

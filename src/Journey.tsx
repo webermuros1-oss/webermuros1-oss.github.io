@@ -82,12 +82,7 @@ function Postcard({ kind, lang, t }: { kind: StopKind; lang: Lang; t: Strings })
         </ul>
       )
     case 'ai':
-      return (
-        <div className="pc-crew">
-          <div className="mine"><strong>{t.aiMine}</strong><ul>{t.aiMineItems.map((x) => <li key={x}>{x}</li>)}</ul></div>
-          <div><strong>{t.aiCrew}</strong><ul>{t.aiCrewItems.map((x) => <li key={x}>{x}</li>)}</ul></div>
-        </div>
-      )
+      return <p className="pc-motto">{t.aiMotto}</p>
     case 'integrations':
       return (
         <div className="pc-groups">
