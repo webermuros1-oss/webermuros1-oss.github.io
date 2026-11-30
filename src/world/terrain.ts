@@ -12,6 +12,8 @@ import { MAP_H, MAP_W, PROVINCES, project } from '../galiciaGeo'
  */
 
 export const VERTICAL = 3 / 260
+/** Cuánto se hunde todo respecto al mar: lo que está a menos de ~8 m queda cubierto. */
+const SEA_SINK = 0.09
 const BASE = import.meta.env.BASE_URL
 
 export function toWorld(lon: number, lat: number): THREE.Vector3 {
@@ -32,7 +34,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export interface Terrain {
   mesh: THREE.Mesh
   heightAt: (x: number, z: number) => number
-  /** Altura (en bytes, de -40 a +40 unidades) para que el mar sepa la profundidad. */
+  /** Altura (en bytes, de -12 a +4 unidades) para que el mar sepa la profundidad. */
   heightTex: THREE.DataTexture
   /** Borde del mapa: blanco dentro, negro fuera, irregular y difuminado (lo usa también el mar). */
   edgeMask: THREE.CanvasTexture
@@ -107,7 +109,9 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   const heightAt = (x: number, z: number) => {
     // El fondo del mar se suaviza (no hace falta tanto detalle) y la tierra se exagera.
     const m = raw(x, z)
-    const h = m > 0 ? m * VERTICAL + 0.15 : Math.max(m, -400) * VERTICAL * 0.35
+    // Sin escalón en la orilla (los datos son de ~350 m y dibujaban bandejas planas);
+    // todo baja un poco para que la franja costera dudosa quede bajo el agua.
+    const h = (m > 0 ? m * VERTICAL : Math.max(m, -400) * VERTICAL * 0.35) - SEA_SINK
     const e = maskAt(x, z)
     return e >= 1 ? h : h * e - (1 - e) * 8
   }
@@ -157,10 +161,12 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
       hs[j * TW + i] = heightAt(x, z)
     }
   }
-  // Los datos del fondo marino son de poca resolución y dibujan escalones: mar
-  // adentro se suaviza (desenfoque de caja en dos pasadas); cerca de la costa no.
-  const blur = (src: Float32Array, dx: number, dy: number, r: number) => {
+  // Los datos del fondo marino son de poca resolución y dibujan escalones: el fondo
+  // se suaviza con un desenfoque solo entre puntos de agua (la tierra no tira de él
+  // hacia arriba); la línea de costa no se mueve.
+  const blur = (src: Float32Array, wgt: Float32Array, dx: number, dy: number, r: number) => {
     const out = new Float32Array(src.length)
+    const ow = new Float32Array(src.length)
     for (let j = 0; j < TH; j++) {
       for (let i = 0; i < TW; i++) {
         let sum = 0
@@ -169,21 +175,29 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
           const ii = i + k * dx
           const jj = j + k * dy
           if (ii < 0 || jj < 0 || ii >= TW || jj >= TH) continue
-          sum += src[jj * TW + ii]
-          n++
+          const q = jj * TW + ii
+          sum += src[q] * wgt[q]
+          n += wgt[q]
         }
-        out[j * TW + i] = sum / n
+        out[j * TW + i] = n > 0 ? sum / n : 0
+        ow[j * TW + i] = n / (2 * r + 1)
       }
     }
-    return out
+    return [out, ow] as const
   }
   let soft = hs
-  for (let pass = 0; pass < 2; pass++) soft = blur(blur(soft, 1, 0, 5), 0, 1, 5)
+  let wt = new Float32Array(TW * TH)
+  for (let k = 0; k < TW * TH; k++) wt[k] = hs[k] < 0 ? 1 : 0
+  for (let pass = 0; pass < 3; pass++) {
+    ;[soft, wt] = blur(soft, wt, 1, 0, 8)
+    ;[soft, wt] = blur(soft, wt, 0, 1, 8)
+  }
   const data = new Uint8Array(TW * TH)
   for (let k = 0; k < TW * TH; k++) {
-    const w = Math.min(Math.max((-hs[k] - 0.15) / 0.5, 0), 1)
-    const h = hs[k] * (1 - w) + Math.min(soft[k], -0.05) * w
-    data[k] = Math.round(Math.min(Math.max((h + 40) / 80, 0), 1) * 255)
+    // En la misma orilla, el dato tal cual (la costa no se mueve); enseguida, el fondo suavizado.
+    const w = hs[k] < 0 ? Math.min(-hs[k] / 0.06, 1) : 0
+    const h = hs[k] * (1 - w) + Math.min(soft[k], hs[k] < 0 ? -0.01 : 0) * w
+    data[k] = Math.round(Math.min(Math.max((h + 12) / 16, 0), 1) * 255)
   }
   const heightTex = new THREE.DataTexture(data, TW, TH, THREE.RedFormat, THREE.UnsignedByteType)
   heightTex.magFilter = THREE.LinearFilter

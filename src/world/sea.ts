@@ -92,14 +92,14 @@ export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunD
 
       void main() {
         vec2 uv = (vWorld.xz + uMap * 0.5) / uMap;
-        float ground = -30.0;
+        float ground = -12.0;
         float edge = 0.0;
         if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-          ground = texture2D(uHeight, uv).r * 80.0 - 40.0;
+          ground = texture2D(uHeight, uv).r * 16.0 - 12.0;
           edge = texture2D(uEdge, vec2(uv.x, 1.0 - uv.y)).g; // el lienzo va con flipY
         }
         // Fuera del contorno del mapa, mar abierto (sin orillas falsas).
-        ground = mix(-30.0, ground, edge);
+        ground = mix(-12.0, ground, edge);
         float depth = clamp(-ground, 0.0, 40.0);
         // Turquesa solo pegado a la costa; la plataforma se oscurece poco a poco.
         vec3 col = mix(uShallow, uMid, smoothstep(0.0, 0.18, depth));
@@ -123,11 +123,12 @@ export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunD
         col += vec3(1.0, 0.85, 0.65) * (pow(nh, 400.0) * 0.9 + pow(nh, 40.0) * 0.08);
 
         // Espuma en la orilla: a manchas que vienen y van, no en franjas.
-        float shore = smoothstep(0.09, 0.0, depth);
+        // Solo una franja fina pegada a la orilla (si no, mancha de gris las zonas bajas).
+        float shore = smoothstep(0.03, 0.0, depth);
         float foamN = noiseD(vWorld.xz * 2.2 + vec2(t * 0.15, -t * 0.1)).x * 0.6 + noiseD(vWorld.xz * 5.0 - vec2(t * 0.2, t * 0.12)).x * 0.4;
         float pulse = 0.5 + 0.5 * sin(t * 0.8 - depth * 40.0);
         float foam = shore * smoothstep(0.35, 0.75, foamN * (0.6 + 0.4 * pulse) + shore * 0.3);
-        col = mix(col, vec3(0.9, 0.94, 0.95), foam * 0.5);
+        col = mix(col, vec3(0.9, 0.94, 0.95), foam * 0.35);
 
         float alpha = mix(0.6, 1.0, smoothstep(0.0, 0.15, depth));
         gl_FragColor = vec4(col, alpha);

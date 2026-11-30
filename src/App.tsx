@@ -46,7 +46,16 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('mode', mode)
     document.documentElement.classList.toggle('mode-trip', mode === 'viaje')
-    if (mode === 'texto') window.scrollTo(0, 0)
+    if (mode === 'texto') {
+      window.scrollTo(0, 0)
+      // La versión texto es para leer: se calla cualquier voz del viaje que siguiera en cola
+      // (Chrome a veces suelta el siguiente trozo justo después de cancelar).
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+        const again = window.setTimeout(() => window.speechSynthesis.cancel(), 150)
+        return () => window.clearTimeout(again)
+      }
+    }
   }, [mode])
 
   return (

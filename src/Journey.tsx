@@ -304,6 +304,9 @@ export default function Journey({ lang, t, onTextMode }: { lang: Lang; t: String
   useEffect(() => {
     if (hasVoice) window.speechSynthesis.getVoices()
     return () => {
+      // Al salir del viaje (p. ej. a la versión texto) nada más puede hablar.
+      token.current++
+      playingRef.current = false
       window.clearTimeout(timer.current)
       if (hasVoice) window.speechSynthesis.cancel()
     }
