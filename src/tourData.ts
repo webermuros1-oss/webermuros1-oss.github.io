@@ -1,7 +1,7 @@
 import type { Lang } from './data'
 
 /**
- * La visita de Pulpillo por la costa de Galicia: 8 paradas, una por pata.
+ * La visita de Pulpillo por la costa de Galicia: 8 paradas.
  * Cada parada tiene su sitio en tierra (pin), la ruta por mar desde la parada
  * anterior (el último punto es donde se queda Pulpillo) y lo que se enseña en la
  * postal. Los textos van en lectura fácil porque además se leen en voz alta.
@@ -33,8 +33,8 @@ export const STOPS: Stop[] = [
     route: [[-9.05, 42.755]],
     title: { es: 'Benvida a bordo', en: 'Welcome aboard' },
     text: {
-      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Tengo ocho patas, así que te enseño ocho sitios de Galicia y, en cada uno, una parte del trabajo de Heber. Salimos de Muros, el pueblo marinero de Heber, en A Coruña. Heber también viene del mar: fue mecánico naval en la marina mercante, en la sala de máquinas. Hoy es desarrollador full stack.',
-      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I have eight legs, so I’ll show you eight places in Galicia, and in each one, a part of Heber’s work. We set off from Muros, Heber’s fishing village on the coast of A Coruña. Heber also comes from the sea: a marine engineer in the merchant navy, working in the engine room. Today, Heber is a full stack developer.',
+      es: '¡Ola! Soy Pulpillo, un pulpo gallego. Te guío en esta visita por la costa de Galicia: en cada sitio te enseño una parte del trabajo de Heber. Salimos de Muros, el pueblo marinero de Heber, en A Coruña. Heber también viene del mar: fue mecánico naval en la marina mercante, en la sala de máquinas. Hoy es desarrollador full stack.',
+      en: 'Hello! I’m Pulpillo, an octopus from Galicia. I’ll guide you on this tour along the coast of Galicia: in each place I’ll show you a part of Heber’s work. We set off from Muros, Heber’s fishing village on the coast of A Coruña. Heber also comes from the sea: a marine engineer in the merchant navy, working in the engine room. Today, Heber is a full stack developer.',
     },
   },
   {
@@ -144,7 +144,7 @@ export const TOUR_UI = {
     listen: 'Escuchar',
     worldLabel: 'Mapa 3D de Galicia con las paradas del viaje',
     introLead: 'Esta web es un viaje. Pulpillo, un pulpo gallego, te lleva por la costa de Galicia y en cada sitio te enseña una parte de mi trabajo. Te lo cuenta en voz alta.',
-    introPulpillo: '¡Ola! Ocho patas, ocho paradas. ¿Vamos?',
+    introPulpillo: '¡Ola! Soy Pulpillo y te guío en esta visita. ¿Vamos?',
     explore: 'Explorar por libre',
     textMode: 'Versión texto',
     tripMode: 'Viaje',
@@ -175,7 +175,7 @@ export const TOUR_UI = {
     listen: 'Listen',
     worldLabel: '3D map of Galicia with the stops of the trip',
     introLead: 'This website is a trip. Pulpillo, an octopus from Galicia, takes you along the Galician coast and shows you a part of my work in each place. And tells you about it out loud.',
-    introPulpillo: 'Hello! Eight legs, eight stops. Shall we go?',
+    introPulpillo: 'Hello! I’m Pulpillo and I’ll guide you on this tour. Shall we go?',
     explore: 'Explore freely',
     textMode: 'Text version',
     tripMode: 'Trip',
