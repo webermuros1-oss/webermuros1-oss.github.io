@@ -64,13 +64,13 @@ export const STOPS: Stop[] = [
   {
     kind: 'ai',
     section: 'ia',
-    place: 'Torre de Hércules · A Coruña',
-    pin: [-8.406, 43.386],
-    route: [[-9.3, 43.19], [-9.12, 43.29], [-8.85, 43.39], [-8.56, 43.355], [-8.5, 43.4], [-8.42, 43.425]],
-    title: { es: 'El faro más antiguo, la herramienta más nueva', en: 'The oldest lighthouse, the newest tool' },
+    place: 'Arteixo · Inditex',
+    pin: [-8.51, 43.305],
+    route: [[-9.3, 43.19], [-9.12, 43.29], [-8.85, 43.39], [-8.56, 43.355]],
+    title: { es: 'Moda hecha con tecnología', en: 'Fashion built on technology' },
     text: {
-      es: 'Esta es la Torre de Hércules, el faro romano más antiguo que sigue encendido. Lo más antiguo, junto a lo más nuevo: la inteligencia artificial. Esta web está hecha con IA. La IA es la tripulación, que hace el trabajo pesado. Heber es el capitán: decide el rumbo y lo revisa todo.',
-      en: 'This is the Tower of Hercules, the oldest Roman lighthouse still working. The oldest thing, next to the newest: artificial intelligence. This website was made with AI. The AI is the crew that does the heavy work. Heber is the captain: setting the course and checking everything.',
+      es: 'Llegamos a Arteixo, la casa de Inditex. Mucha gente piensa solo en ropa, pero detrás hay mucha tecnología: la tienda online, los almacenes automatizados, los datos que dicen qué llega a cada tienda. Esa parte tecnológica es la que Heber conoce desde dentro, en sus prácticas. Y como allí, Heber trabaja con inteligencia artificial: esta web está hecha con IA. La IA es la tripulación, que hace el trabajo pesado. Heber es el capitán: decide el rumbo y lo revisa todo.',
+      en: 'We reach Arteixo, home of Inditex. Many people only think of clothes, but behind them there is a lot of technology: the online store, automated warehouses, and the data that decides what reaches each shop. That tech side is the one Heber knows from the inside, as an intern. And, like there, Heber works with artificial intelligence: this website was made with AI. The AI is the crew that does the heavy work. Heber is the captain: setting the course and checking everything.',
     },
   },
   {
@@ -79,11 +79,11 @@ export const STOPS: Stop[] = [
     place: 'A Coruña · la Laboral',
     pin: [-8.395, 43.335],
     labelBelow: true,
-    route: [[-8.42, 43.425], [-8.37, 43.4], [-8.372, 43.385], [-8.365, 43.37]],
+    route: [[-8.56, 43.355], [-8.5, 43.4], [-8.42, 43.425], [-8.37, 43.4], [-8.372, 43.385], [-8.365, 43.37]],
     title: { es: 'Diario de a bordo', en: 'Logbook' },
     text: {
-      es: 'Entramos en A Coruña. Aquí, en la Laboral, se formó Heber para ir al mar. Su camino: primero el mar, como mecánico naval; luego un curso intensivo de programación, y ahora hace prácticas en Inditex, aquí al lado, en Arteixo, como desarrollador full stack.',
-      en: 'We sail into A Coruña. Here, at the Laboral, Heber trained to go to sea. The journey: first the sea, as a marine engineer; then an intensive coding course, and now an internship at Inditex, right next door in Arteixo, as a full stack developer.',
+      es: 'Entramos en A Coruña. Aquí, en la Laboral, se formó Heber para ir al mar. Su camino: primero el mar, como mecánico naval; luego un curso intensivo de programación, y ahora hace prácticas en Inditex, en Arteixo, como desarrollador full stack.',
+      en: 'We sail into A Coruña. Here, at the Laboral, Heber trained to go to sea. The journey: first the sea, as a marine engineer; then an intensive coding course, and now an internship at Inditex, in Arteixo, as a full stack developer.',
     },
   },
   {
