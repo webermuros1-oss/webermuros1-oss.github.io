@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { Sky } from 'three/examples/jsm/objects/Sky.js'
 import { buildBeacon, type Beacon } from './beacons'
 import { buildPulpillo, type Pulpillo3D } from './pulpillo3d'
-import { buildSea } from './sea'
+import { buildSea, buildSky } from './sea'
 import { buildTerrain, toWorld, type Terrain } from './terrain'
 
 /**
@@ -35,6 +35,7 @@ STOPS.forEach((s) => {
   ARRIVAL.push(GLOBAL.length - 1)
 })
 
+const HORIZON = '#1b3046'
 const SUN_DIR = new THREE.Vector3(-0.75, 0.32, 0.45).normalize()
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -96,7 +97,8 @@ export class World {
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 6000)
     this.camera.position.set(-260, 820, 760)
-    this.scene.fog = new THREE.Fog('#b59a8f', 1100, 3200)
+    // La niebla es del mismo azul que el horizonte: lo lejano se funde con el cielo, sin bruma gris.
+    this.scene.fog = new THREE.Fog(HORIZON, 900, 2700)
 
     // Luz de atardecer desde el oeste, cielo y rebote del mar.
     this.scene.add(new THREE.HemisphereLight('#bcd4ff', '#2b2a22', 0.25))
@@ -122,7 +124,8 @@ export class World {
     su.mieCoefficient.value = 0.006
     su.mieDirectionalG.value = 0.86
     su.sunPosition.value.copy(SUN_DIR).multiplyScalar(1000)
-    this.scene.add(sky)
+    // El cielo físico solo ilumina (entorno); el que se ve es el degradado de anochecer.
+    this.scene.add(buildSky(SUN_DIR, HORIZON))
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     const envScene = new THREE.Scene()
     const sky2 = new Sky()

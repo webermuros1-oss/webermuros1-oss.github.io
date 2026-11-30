@@ -24,8 +24,8 @@ export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunD
       uShallow: { value: new THREE.Color('#3b8f8c') },
       uMid: { value: new THREE.Color('#174f63') },
       uDeep: { value: new THREE.Color('#0a2638') },
-      uSky: { value: new THREE.Color('#e7b896') },
-      uZenith: { value: new THREE.Color('#5b7aa6') },
+      uSky: { value: new THREE.Color('#2b425c') },
+      uZenith: { value: new THREE.Color('#0d1d31') },
       uCalm: { value: 0 },
     },
   ])
@@ -142,17 +142,17 @@ export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunD
   return { mesh, uniforms: mat.uniforms }
 }
 
-/** Cielo de atardecer: degradado de azul arriba a naranja en el horizonte, con el sol. */
-export function buildSky(sunDir: THREE.Vector3) {
+/** Cielo de anochecer: azul oscuro arriba, el horizonte del color de la niebla y un resplandor cálido hacia el sol. */
+export function buildSky(sunDir: THREE.Vector3, horizon: THREE.ColorRepresentation) {
   const geo = new THREE.SphereGeometry(2600, 32, 16)
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
       uSun: { value: sunDir.clone().normalize() },
-      uTop: { value: new THREE.Color('#0d2346') },
-      uMid: { value: new THREE.Color('#41598a') },
-      uHorizon: { value: new THREE.Color('#f3a875') },
+      uTop: { value: new THREE.Color('#040b16') },
+      uMid: { value: new THREE.Color('#0b1a2c') },
+      uHorizon: { value: new THREE.Color(horizon) },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -172,8 +172,8 @@ export function buildSky(sunDir: THREE.Vector3) {
         vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.25, y));
         col = mix(col, uTop, smoothstep(0.25, 0.8, y));
         float s = max(dot(vDir, normalize(uSun)), 0.0);
-        col += vec3(1.0, 0.75, 0.45) * pow(s, 600.0) * 2.5 + vec3(1.0, 0.6, 0.35) * pow(s, 8.0) * 0.35;
-        if (y < 0.0) col = mix(uHorizon, vec3(0.05, 0.12, 0.2), smoothstep(0.0, -0.2, y));
+        col += vec3(1.0, 0.62, 0.38) * pow(s, 6.0) * 0.12 * smoothstep(0.35, 0.0, y);
+        if (y < 0.0) col = uHorizon;
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }
