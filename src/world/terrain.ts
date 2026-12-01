@@ -14,6 +14,8 @@ import { MAP_H, MAP_W, PROVINCES, project } from '../galiciaGeo'
 export const VERTICAL = 3 / 260
 /** Cuánto se hunde todo respecto al mar: lo que está a menos de ~8 m queda cubierto. */
 const SEA_SINK = 0.09
+/** Color del mar abierto (el del borde del mapa): la tierra del contorno se funde en él. */
+export const EDGE_COLOR = '#0c2639'
 const BASE = import.meta.env.BASE_URL
 
 export function toWorld(lon: number, lat: number): THREE.Vector3 {
@@ -112,7 +114,9 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
     // Sin escalón en la orilla (los datos son de ~350 m y dibujaban bandejas planas);
     // todo baja un poco para que la franja costera dudosa quede bajo el agua.
     const h = (m > 0 ? m * VERTICAL : Math.max(m, -400) * VERTICAL * 0.35) - SEA_SINK
-    const e = maskAt(x, z)
+    // Mismo tramo que usan el color de la tierra y el mar (smoothstep 0.55..0.95).
+    const t = Math.min(Math.max((maskAt(x, z) - 0.55) / 0.4, 0), 1)
+    const e = t * t * (3 - 2 * t)
     return e >= 1 ? h : h * e - (1 - e) * 8
   }
 
@@ -147,7 +151,32 @@ export async function buildTerrain(quality: number, anisotropy: number): Promise
   const pos = geo.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)))
   geo.computeVertexNormals()
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0, envMapIntensity: 0.35 }))
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0, envMapIntensity: 0.35 })
+  // En el contorno del mapa la tierra toma el color del mar abierto: se funde, sin manchas.
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uEdge = { value: edgeMask }
+    sh.uniforms.uEdgeCol = { value: new THREE.Color(EDGE_COLOR) }
+    sh.uniforms.uMap = { value: new THREE.Vector2(MAP_W, MAP_H) }
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec2 vMapXZ;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vMapXZ = (modelMatrix * vec4(transformed, 1.0)).xz;`)
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec2 vMapXZ;
+        uniform sampler2D uEdge;
+        uniform vec3 uEdgeCol;
+        uniform vec2 uMap;`)
+      .replace(
+        '#include <tonemapping_fragment>',
+        `vec2 euv = (vMapXZ + uMap * 0.5) / uMap;
+        float eF = smoothstep(0.55, 0.95, texture2D(uEdge, vec2(euv.x, 1.0 - euv.y)).g);
+        gl_FragColor.rgb = mix(uEdgeCol, gl_FragColor.rgb, eF);
+        #include <tonemapping_fragment>`,
+      )
+  }
+  const mesh = new THREE.Mesh(geo, mat)
   mesh.receiveShadow = true
 
   // ---------------------------------------------- Profundidad para el mar

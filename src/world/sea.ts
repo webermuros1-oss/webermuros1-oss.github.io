@@ -100,10 +100,13 @@ export function buildSea(heightTex: THREE.Texture, edgeMask: THREE.Texture, sunD
         }
         // Fuera del contorno del mapa, mar abierto (sin orillas falsas).
         ground = mix(-12.0, ground, edge);
-        float depth = clamp(-ground, 0.0, 40.0);
+        // En el contorno del mapa la tierra se hunde: ahí nada de orilla (ni turquesa, ni espuma, ni transparencia).
+        float open = smoothstep(0.55, 0.95, edge);
+        float depth = mix(40.0, clamp(-ground, 0.0, 40.0), open);
         // Turquesa solo pegado a la costa; la plataforma se oscurece poco a poco.
         vec3 col = mix(uShallow, uMid, smoothstep(0.0, 0.18, depth));
-        col = mix(col, uDeep, smoothstep(0.15, 1.6, depth));
+        // Enseguida azul marino: la plataforma no dibuja un recuadro claro contra el borde del mapa.
+        col = mix(col, uDeep, smoothstep(0.12, 0.45, depth));
 
         vec3 viewDir = normalize(cameraPosition - vWorld);
         float t = uTime * (1.0 - uCalm);
