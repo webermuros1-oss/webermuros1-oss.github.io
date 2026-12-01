@@ -22,13 +22,9 @@ export function TextPage({ lang, t }: { lang: Lang; t: Strings }) {
 export function Hero({ t }: { t: Strings }) {
   return (
     <section className="hero">
-      <p className="eyebrow">{t.role} · {t.heroPlace}</p>
+      <p className="eyebrow">{t.heroPlace}</p>
       <h1>{profile.name}</h1>
-      <p className="hero-path">
-        <span>{t.heroFrom}</span>
-        <i aria-hidden="true" />
-        <strong>{t.heroTo}</strong>
-      </p>
+      <p className="hero-role">{t.heroTo}</p>
       <p className="hero-lead">{t.heroLead}</p>
       <p className="now"><span className="dot" />{t.heroNow}</p>
       <div className="actions">

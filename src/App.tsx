@@ -53,9 +53,51 @@ function Chart({ caption }: { caption: string }) {
   }, [])
   return (
     <div className="chart" ref={ref} aria-hidden="true">
-      <img src={`${import.meta.env.BASE_URL}carta-muros.svg`} alt="" />
+      <div className="chart-layer">
+        <img src={`${import.meta.env.BASE_URL}carta-muros.svg`} alt="" />
+        <Voyage />
+      </div>
       <p className="chart-caption">{caption}</p>
     </div>
+  )
+}
+
+/**
+ * Un barco que entra en la ría y atraca en el puerto de Muros, como un blanco en
+ * una carta electrónica: casco, vector de rumbo y la derrota punteada. Mismo
+ * marco que carta-muros.svg (1600 × 1323); la derrota va por agua (comprobado con
+ * el relieve en scripts/carta_muros.py).
+ */
+const ROUTE = 'M 664 1160 C 672 1130, 682 1105, 690 1080 S 735 910, 760 840 S 800 730, 840 700 S 895 660, 905 620 S 897 578, 889 567'
+const VOYAGE_S = 75
+
+function Voyage() {
+  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const ship = (
+    <g transform="scale(1.7)">
+      <path className="ship-wake" d="M -8 0 L -26 -3 M -8 0 L -26 3" />
+      <path className="ship-vector" d="M 10 0 L 30 0" />
+      <path className="ship-hull" d="M 10 0 L 4 -4 L -8 -4 L -8 4 L 4 4 Z" />
+    </g>
+  )
+  return (
+    <svg viewBox="0 0 1600 1323" preserveAspectRatio="xMidYMid slice">
+      <path className="route" d={ROUTE} />
+      <g className="port" transform="translate(889 567)">
+        <circle r="6" />
+        <circle r="12" opacity=".5" />
+        <text x="18" y="-10">MUROS</text>
+      </g>
+      {still ? (
+        <g transform="translate(760 840) rotate(-70)">{ship}</g>
+      ) : (
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.86;0.92;1" dur={`${VOYAGE_S}s`} repeatCount="indefinite" />
+          <animateMotion path={ROUTE} dur={`${VOYAGE_S}s`} rotate="auto" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.88;1" calcMode="linear" />
+          {ship}
+        </g>
+      )}
+    </svg>
   )
 }
 
