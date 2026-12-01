@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1584px; height: 396px; overflow: hidden; background: #050c17; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
+  .chart { position: absolute; right: -120px; top: -330px; width: 1100px; height: 910px; }
+  .chart img, .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .chart img { opacity: .34; }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #050c17 0%, #050c17 30%, rgba(5,12,23,.75) 48%, rgba(5,12,23,0) 70%); }
+  .text { position: absolute; left: 470px; top: 84px; color: #e8edf5; }
+  .role { font: 650 54px/1.05 Inter, 'Segoe UI', sans-serif; letter-spacing: -0.03em; margin: 0; }
+  .stack { margin: 18px 0 0; font: 500 21px 'Cascadia Code', Consolas, monospace; color: #b5f6ff; letter-spacing: .01em; }
+  .line { margin: 16px 0 0; font-size: 20px; color: #93a1b5; }
+  .url { position: absolute; right: 36px; bottom: 26px; font: 15px 'Cascadia Code', Consolas, monospace; letter-spacing: .12em; color: rgba(255, 190, 140, .8); }
+  .route { fill: none; stroke: rgba(181, 246, 255, .4); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; }
+  .port circle { fill: none; stroke: rgba(255, 157, 87, .8); stroke-width: 1.6; }
+  .port text { font: 15px Consolas, monospace; letter-spacing: .14em; fill: rgba(255, 190, 140, .85); }
+  .hull { fill: rgba(94, 232, 255, .2); stroke: #8ff0ff; stroke-width: 1.4; stroke-linejoin: round; }
+  .vec { stroke: rgba(143, 240, 255, .6); stroke-width: 1.1; stroke-dasharray: 3 3; }
+</style></head>
+<body>
+  <div class="chart">
+    <img src="../public/carta-muros.svg" alt="">
+    <svg viewBox="0 0 1600 1323" preserveAspectRatio="xMidYMid slice">
+      <path class="route" d="M 664 1160 C 672 1130, 682 1105, 690 1080 S 735 910, 760 840 S 800 730, 840 700 S 895 660, 905 620 S 897 578, 889 567"/>
+      <g class="port" transform="translate(889 567)"><circle r="7"/><circle r="14" opacity=".5"/><text x="22" y="-12">MUROS</text></g>
+      <g transform="translate(778 790) rotate(-62) scale(2.2)">
+        <path class="vec" d="M 10 0 L 30 0"/><path class="hull" d="M 10 0 L 4 -4 L -8 -4 L -8 4 L 4 4 Z"/>
+      </g>
+    </svg>
+  </div>
+  <div class="fade"></div>
+  <div class="text">
+    <p class="role">Desarrollador Full Stack</p>
+    <p class="stack">Java · Spring Boot · React · Node · Supabase · IA</p>
+    <p class="line">Aplicaciones de principio a fin, hasta producción.</p>
+  </div>
+  <div class="url">WEBERMUROS1-OSS.GITHUB.IO</div>
+</body></html>
