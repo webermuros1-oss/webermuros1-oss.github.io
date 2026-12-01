@@ -72,7 +72,6 @@ const ROUTE = 'M 664 1160 C 672 1130, 682 1105, 690 1080 S 735 910, 760 840 S 80
 const VOYAGE_S = 75
 
 function Voyage() {
-  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const ship = (
     <g transform="scale(1.7)">
       <path className="ship-wake" d="M -8 0 L -26 -3 M -8 0 L -26 3" />
@@ -88,15 +87,13 @@ function Voyage() {
         <circle r="12" opacity=".5" />
         <text x="18" y="-10">MUROS</text>
       </g>
-      {still ? (
-        <g transform="translate(760 840) rotate(-70)">{ship}</g>
-      ) : (
-        <g opacity="0">
-          <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.86;0.92;1" dur={`${VOYAGE_S}s`} repeatCount="indefinite" />
-          <animateMotion path={ROUTE} dur={`${VOYAGE_S}s`} rotate="auto" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.88;1" calcMode="linear" />
-          {ship}
-        </g>
-      )}
+      {/* Quieto con «reducir movimiento» del sistema o con «Sin animaciones» del panel (html.calm). */}
+      <g className="ship-still" transform="translate(760 840) rotate(-70)">{ship}</g>
+      <g className="ship-moving" opacity="0">
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.86;0.92;1" dur={`${VOYAGE_S}s`} repeatCount="indefinite" />
+        <animateMotion path={ROUTE} dur={`${VOYAGE_S}s`} rotate="auto" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.88;1" calcMode="linear" />
+        {ship}
+      </g>
     </svg>
   )
 }

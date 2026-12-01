@@ -232,7 +232,7 @@ export const integrations: { group: Text; items: Integration[] }[] = [
     group: { es: 'Despliegue', en: 'Deployment' },
     items: [
       { name: 'Render', role: { es: 'API y web en producción', en: 'API and web in production' }, where: 'PonteBen' },
-      { name: 'Vercel', role: { es: 'Frontends y demos con previsualización', en: 'Frontends and demos with previews' }, where: 'EntrevistaCV · AppParlare · moreGames' },
+      { name: 'Vercel', role: { es: 'Frontends y demos con previsualización', en: 'Frontends and demos with previews' }, where: 'PonteBen · EntrevistaCV · AppParlare' },
       { name: 'GitHub Actions + Pages', role: { es: 'Integración continua y publicación', en: 'Continuous integration and publishing' }, where: 'Terra de Meigas · este portafolio' },
       { name: 'Variables de entorno', role: { es: 'Claves y URLs por entorno, nunca en el código', en: 'Keys and URLs per environment, never in the code' }, where: 'PonteBen · todos' },
       { name: 'UptimeRobot', role: { es: 'Monitorización y servidor siempre despierto', en: 'Monitoring and keeping the server awake' }, where: 'PonteBen' },
