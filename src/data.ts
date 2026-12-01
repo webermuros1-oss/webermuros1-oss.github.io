@@ -39,7 +39,7 @@ export const projects: Project[] = [
       { es: 'Agenda, historial clínico, rutinas de ejercicios, progreso del dolor, inventario y pagos; 48 tests de la API con Vitest y Supertest.', en: 'Calendar, clinical history, exercise routines, pain progress, stock and payments; 48 API tests with Vitest and Supertest.' },
     ],
     stack: ['Supabase', 'PostgreSQL', 'Prisma', 'Node.js', 'Express', 'React', 'Vite', 'Render', 'Vercel', 'Brevo', 'Web Push', 'Google OAuth', 'Vitest'],
-    images: ['ponteben'],
+    images: ['ponteben-admin', 'ponteben-agenda', 'ponteben-portal', 'ponteben'],
     privateCode: true,
   },
   {
@@ -108,7 +108,7 @@ export const projects: Project[] = [
       { es: 'Historial guardado en SQLite.', en: 'History stored in SQLite.' },
     ],
     stack: ['Electron', 'React', 'TypeScript', 'Vite', 'serialport', 'SQLite'],
-    images: [],
+    images: ['obd-dashboard', 'obd-live', 'obd-dtc'],
     repo: GH + 'OBDII-web',
   },
   {
@@ -127,40 +127,6 @@ export const projects: Project[] = [
     images: ['parlare'],
     repo: GH + 'AppParlare',
     demo: 'https://app-parlare.vercel.app',
-  },
-  {
-    id: 'weather',
-    title: 'PlusWeather',
-    kind: { es: 'PWA', en: 'PWA' },
-    summary: {
-      es: 'El tiempo que funciona sin conexión: pronóstico, datos marítimos, calidad del aire, radar de lluvia y favoritos.',
-      en: 'A weather app that works offline: forecast, marine data, air quality, rain radar and favourites.',
-    },
-    points: [
-      { es: 'Service worker con caché para usarla sin cobertura.', en: 'Service worker with caching so it works without signal.' },
-      { es: 'Fondos que cambian con el tiempo y la hora.', en: 'Backgrounds that change with the weather and time of day.' },
-    ],
-    stack: ['JavaScript', 'PWA', 'Service Worker', 'Open-Meteo', 'RainViewer'],
-    images: ['weather'],
-    repo: GH + 'AppWeather',
-    demo: 'https://webermuros1-oss.github.io/AppWeather/',
-  },
-  {
-    id: 'moregames',
-    title: 'moreGames',
-    kind: { es: 'Minijuegos web', en: 'Web mini-games' },
-    summary: {
-      es: 'Colección de minijuegos arcade (puzle de bloques, batalla naval y más) con estética neón y sonido sintetizado en el navegador.',
-      en: 'A collection of arcade mini-games (block puzzle, battleship and more) with a neon look and sound synthesised in the browser.',
-    },
-    points: [
-      { es: 'Arrastrar y soltar, partículas y animaciones.', en: 'Drag and drop, particles and animations.' },
-      { es: 'Todo el sonido generado con Web Audio, sin archivos.', en: 'All sound generated with Web Audio, no audio files.' },
-    ],
-    stack: ['React 19', 'Vite', 'Web Audio'],
-    images: ['moregames'],
-    repo: GH + 'moregames',
-    demo: 'https://puzzle-tetris-mu.vercel.app',
   },
   {
     id: 'gym',

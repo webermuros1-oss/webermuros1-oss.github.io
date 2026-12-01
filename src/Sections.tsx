@@ -9,10 +9,10 @@ export function TextPage({ lang, t }: { lang: Lang; t: Strings }) {
       <Hero t={t} />
       <Roots t={t} />
       <ProjectsSection lang={lang} t={t} />
+      <Integrations lang={lang} t={t} />
       <Logbook t={t} />
       <GamesSection lang={lang} t={t} />
       <Crew t={t} />
-      <Integrations lang={lang} t={t} />
       <Skills lang={lang} t={t} />
       <Contact t={t} />
     </main>
@@ -162,7 +162,7 @@ export function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
 export function Crew({ t }: { t: Strings }) {
   return (
     <section id="ia" className="section">
-      <SectionHead n="04" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
+      <SectionHead n="06" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
       <p className="motto">{t.aiMotto}</p>
     </section>
   )
@@ -171,7 +171,7 @@ export function Crew({ t }: { t: Strings }) {
 export function Logbook({ t }: { t: Strings }) {
   return (
     <section id="bitacora" className="section">
-      <SectionHead n="06" label={t.logLabel} title={t.logTitle} />
+      <SectionHead n="04" label={t.logLabel} title={t.logTitle} />
       <ol className="timeline">
         <li>
           <p className="when">{t.expDate}</p>

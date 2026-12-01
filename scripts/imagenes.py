@@ -15,6 +15,14 @@ W, H = 1200, 750
 # salida: (origen, móvil)
 SOURCES = {
     "ponteben": (os.path.join(ROOT, ".shots", "ponteben.png"), False),
+    # Con datos ficticios (API simulada en el navegador): nada de pacientes reales.
+    "ponteben-admin": (os.path.join(ROOT, ".shots", "ponte-m-admin.png"), True),
+    "ponteben-agenda": (os.path.join(ROOT, ".shots", "ponte-m-agenda.png"), True),
+    "ponteben-portal": (os.path.join(ROOT, ".shots", "ponte-m-reservar.png"), True),
+    # Adaptador ELM327 simulado en el navegador (la app real es de escritorio, Electron).
+    "obd-dashboard": (os.path.join(ROOT, ".shots", "obd-dashboard.png"), False),
+    "obd-live": (os.path.join(ROOT, ".shots", "obd-live.png"), False),
+    "obd-dtc": (os.path.join(ROOT, ".shots", "obd-dtc.png"), False),
     "familia-panel": (os.path.join(ROOT, ".shots", "familia_panel.png"), False),
     "familia-incidencia": (os.path.join(ROOT, ".shots", "familia_incidencia.png"), False),
     "lumen-dashboard": (r"D:\lumen-cinema\docs\capturas\dashboard.png", False),
@@ -22,8 +30,6 @@ SOURCES = {
     "lumen-caja": (r"D:\lumen-cinema\docs\capturas\caja.png", False),
     "entrevista": (os.path.join(ROOT, ".shots", "entrevista_card.png"), True),
     "parlare": (os.path.join(ROOT, ".shots", "parlare_m.png"), True),
-    "moregames": (os.path.join(ROOT, ".shots", "moregames.png"), False),
-    "weather": (r"D:\P1inditex-once\AppWeather\media\images\CapturaFinal.jpg", True),
     "abyss-superficie": (r"D:\Godot\project-abyss\tests\out\04_superficie.png", False),
     "abyss-pecio": (r"D:\Godot\project-abyss\tests\out\09_pecio.png", False),
     "abyss-isla": (r"D:\Godot\project-abyss\tests\out\15_isla_desde_mar.png", False),
