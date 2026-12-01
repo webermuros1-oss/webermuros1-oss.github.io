@@ -40,7 +40,7 @@ export function Hero({ t }: { t: Strings }) {
 export function ProjectsSection({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="proyectos" className="section">
-      <SectionHead n="02" label={t.projectsLabel} title={t.projectsTitle} lead={t.projectsLead} />
+      <SectionHead title={t.projectsTitle} lead={t.projectsLead} />
       <div className="projects">
         {projects.map((p, i) => (
           <ProjectCard key={p.id} p={p} lang={lang} t={t} featured={i < 2} wide={i >= 2 && i === projects.length - 1 && (projects.length - 2) % 2 === 1} />
@@ -53,7 +53,7 @@ export function ProjectsSection({ lang, t }: { lang: Lang; t: Strings }) {
 export function GamesSection({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="juegos" className="section">
-      <SectionHead n="05" label={t.gamesLabel} title={t.gamesTitle} lead={t.gamesLead} />
+      <SectionHead title={t.gamesTitle} lead={t.gamesLead} />
       <div className="projects">
         {games.map((p) => (
           <ProjectCard key={p.id} p={p} lang={lang} t={t} featured />
@@ -63,10 +63,9 @@ export function GamesSection({ lang, t }: { lang: Lang; t: Strings }) {
   )
 }
 
-export function SectionHead({ n, label, title, lead }: { n: string; label: string; title: string; lead?: string }) {
+export function SectionHead({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="section-head">
-      <p className="label"><span>WP {n}</span> {label}</p>
       <h2>{title}</h2>
       {lead && <p className="section-lead">{lead}</p>}
     </div>
@@ -76,7 +75,7 @@ export function SectionHead({ n, label, title, lead }: { n: string; label: strin
 export function Roots({ t }: { t: Strings }) {
   return (
     <section id="raices" className="section roots">
-      <SectionHead n="01" label={t.rootsLabel} title={t.rootsTitle} />
+      <SectionHead title={t.rootsTitle} />
       <div className="roots-grid">
         <div className="roots-text">
           {t.rootsText.map((p) => <p key={p}>{p}</p>)}
@@ -134,7 +133,7 @@ export function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: 
 export function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="integraciones" className="section">
-      <SectionHead n="03" label={t.stackLabel} title={t.stackTitle} lead={t.stackLead} />
+      <SectionHead title={t.stackTitle} lead={t.stackLead} />
       <div className="integrations">
         {integrations.map((g) => (
           <div key={g.group.es} className="int-group">
@@ -158,7 +157,7 @@ export function Integrations({ lang, t }: { lang: Lang; t: Strings }) {
 export function Crew({ t }: { t: Strings }) {
   return (
     <section id="ia" className="section">
-      <SectionHead n="06" label={t.aiLabel} title={t.aiTitle} lead={t.aiLead} />
+      <SectionHead title={t.aiTitle} lead={t.aiLead} />
       <p className="motto">{t.aiMotto}</p>
     </section>
   )
@@ -167,7 +166,7 @@ export function Crew({ t }: { t: Strings }) {
 export function Logbook({ t }: { t: Strings }) {
   return (
     <section id="bitacora" className="section">
-      <SectionHead n="04" label={t.logLabel} title={t.logTitle} />
+      <SectionHead title={t.logTitle} />
       <ol className="timeline">
         <li>
           <p className="when">{t.expDate}</p>
@@ -193,7 +192,7 @@ export function Logbook({ t }: { t: Strings }) {
 export function Skills({ lang, t }: { lang: Lang; t: Strings }) {
   return (
     <section id="tecnologias" className="section">
-      <SectionHead n="07" label={t.skillsLabel} title={t.skillsTitle} />
+      <SectionHead title={t.skillsTitle} />
       <div className="skills">
         {skills.map((g) => (
           <div key={g.area.es} className="skill-group">
@@ -217,7 +216,6 @@ export function Contact({ t }: { t: Strings }) {
   }
   return (
     <section id="contacto" className="section contact">
-      <p className="label"><span>WP 08</span> {t.contactLabel}</p>
       <h2>{t.contactTitle}</h2>
       <p className="section-lead">{t.contactLead}</p>
       <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>

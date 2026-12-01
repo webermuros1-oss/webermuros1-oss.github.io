@@ -113,6 +113,7 @@ function Header({ t, lang, onLang }: { t: Strings; lang: Lang; onLang: () => voi
         <a href="#integraciones">{t.navStack}</a>
         <a href="#bitacora">{t.navLog}</a>
         <a href="#juegos">{t.navGames}</a>
+        <a href="#tecnologias">{t.navSkills}</a>
       </nav>
       <div className="header-right">
         <a className="header-contact" href="#contacto">{t.navContact}</a>
