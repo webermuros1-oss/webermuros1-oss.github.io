@@ -1,41 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Access from './Access'
 import { profile, type Lang } from './data'
 import { initialLang, strings, type Strings } from './i18n'
-import { IconGlobe, IconText } from './Icons'
-import Journey from './Journey'
 import { TextPage } from './Sections'
-import { TOUR_UI } from './tourData'
 
 /**
- * Dos formas de ver la web:
- *  - viaje (por defecto): Galicia en 3D con Pulpillo.
- *  - texto: todo el contenido como página normal, para lectores de pantalla,
- *    móviles sin 3D o quien prefiera leer. Se elige arriba y se recuerda.
+ * Una sola página, sobria, para leer. De fondo, la carta náutica de la ría de
+ * Muros (de donde es Heber) en líneas finas, casi invisible, que se desplaza
+ * muy despacio al bajar.
  */
-
-type Mode = 'viaje' | 'texto'
-
-function hasWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
-
-function initialMode(): Mode {
-  if (location.hash === '#texto') return 'texto'
-  if (!hasWebGL()) return 'texto'
-  return localStorage.getItem('mode') === 'texto' ? 'texto' : 'viaje'
-}
 
 const YEAR = new Date().getFullYear()
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
-  const [mode, setMode] = useState<Mode>(initialMode)
   const t = strings[lang]
 
   useEffect(() => {
@@ -43,53 +21,59 @@ export default function App() {
     localStorage.setItem('lang', lang)
   }, [lang])
 
-  useEffect(() => {
-    localStorage.setItem('mode', mode)
-    document.documentElement.classList.toggle('mode-trip', mode === 'viaje')
-    if (mode === 'texto') {
-      window.scrollTo(0, 0)
-      // La versión texto es para leer: se calla cualquier voz del viaje que siguiera en cola
-      // (Chrome a veces suelta el siguiente trozo justo después de cancelar).
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-        const again = window.setTimeout(() => window.speechSynthesis.cancel(), 150)
-        return () => window.clearTimeout(again)
-      }
-    }
-  }, [mode])
-
   return (
     <>
-      <Header t={t} lang={lang} mode={mode} onLang={() => setLang(lang === 'es' ? 'en' : 'es')} onMode={setMode} />
-      {mode === 'viaje' ? (
-        <Journey lang={lang} t={t} onTextMode={() => setMode('texto')} />
-      ) : (
-        <>
-          <TextPage lang={lang} t={t} />
-          <footer className="footer">
-            <span>© {YEAR} {profile.name}</span>
-            <span>{t.footer}</span>
-          </footer>
-        </>
-      )}
+      <Chart caption={t.chartCaption} />
+      <Header t={t} lang={lang} onLang={() => setLang(lang === 'es' ? 'en' : 'es')} />
+      <TextPage lang={lang} t={t} />
+      <footer className="footer">
+        <span>© {YEAR} {profile.name}</span>
+        <span>{t.footer}</span>
+      </footer>
     </>
   )
 }
 
-function Header({ t, lang, mode, onLang, onMode }: { t: Strings; lang: Lang; mode: Mode; onLang: () => void; onMode: (m: Mode) => void }) {
-  const ui = TOUR_UI[lang]
+/** La carta de fondo: se mueve un poco con el scroll (menos que el texto), salvo con «reducir movimiento». */
+function Chart({ caption }: { caption: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const onScroll = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => el.style.setProperty('--sy', String(window.scrollY)))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return (
+    <div className="chart" ref={ref} aria-hidden="true">
+      <img src={`${import.meta.env.BASE_URL}carta-muros.svg`} alt="" />
+      <p className="chart-caption">{caption}</p>
+    </div>
+  )
+}
+
+function Header({ t, lang, onLang }: { t: Strings; lang: Lang; onLang: () => void }) {
   return (
     <header className="header">
-      <a href="#" className="brand" aria-label={profile.name} onClick={(e) => { e.preventDefault(); onMode('viaje') }}>
+      <a href="#top" className="brand" aria-label={profile.name}>
         <span className="brand-name">Heber Paris</span>
         <span className="brand-role">{t.role}</span>
       </a>
+      <nav className="nav" aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
+        <a href="#proyectos">{t.navProjects}</a>
+        <a href="#integraciones">{t.navStack}</a>
+        <a href="#bitacora">{t.navLog}</a>
+        <a href="#juegos">{t.navGames}</a>
+      </nav>
       <div className="header-right">
-        <div className="mode-switch" role="group" aria-label={ui.textMode}>
-          <button className={mode === 'viaje' ? 'on' : ''} aria-pressed={mode === 'viaje'} aria-label={ui.tripMode} onClick={() => onMode('viaje')}><IconGlobe /> <span>{ui.tripMode}</span></button>
-          <button className={mode === 'texto' ? 'on' : ''} aria-pressed={mode === 'texto'} aria-label={ui.textMode} onClick={() => onMode('texto')}><IconText /> <span>{ui.textMode}</span></button>
-        </div>
-        <a className="header-contact" href={`mailto:${profile.email}`}>{t.navContact}</a>
+        <a className="header-contact" href="#contacto">{t.navContact}</a>
         <Access lang={lang} />
         <button className="lang" onClick={onLang} aria-label={t.switchLangLabel}>{t.switchLang}</button>
       </div>

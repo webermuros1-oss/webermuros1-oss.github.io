@@ -2,16 +2,11 @@ import { useState } from 'react'
 import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
 import type { Strings } from './i18n'
 
-/**
- * Las secciones de detalle (proyectos, integraciones, experiencia…). Se usan en
- * los paneles del viaje y en el modo texto, que es la web entera en texto para
- * lectores de pantalla y móviles sin 3D.
- */
-
-/** La web entera en texto, en el orden del viaje. */
+/** La web entera: portada y secciones (proyectos, integraciones, experiencia…). */
 export function TextPage({ lang, t }: { lang: Lang; t: Strings }) {
   return (
-    <main className="text-page">
+    <main className="text-page" id="top">
+      <Hero t={t} />
       <Roots t={t} />
       <ProjectsSection lang={lang} t={t} />
       <Logbook t={t} />
@@ -21,6 +16,28 @@ export function TextPage({ lang, t }: { lang: Lang; t: Strings }) {
       <Skills lang={lang} t={t} />
       <Contact t={t} />
     </main>
+  )
+}
+
+export function Hero({ t }: { t: Strings }) {
+  return (
+    <section className="hero">
+      <p className="eyebrow">{t.role} · {t.heroPlace}</p>
+      <h1>{profile.name}</h1>
+      <p className="hero-path">
+        <span>{t.heroFrom}</span>
+        <i aria-hidden="true" />
+        <strong>{t.heroTo}</strong>
+      </p>
+      <p className="hero-lead">{t.heroLead}</p>
+      <p className="now"><span className="dot" />{t.heroNow}</p>
+      <div className="actions">
+        <a className="btn primary" href="#proyectos">{t.seeProjects}</a>
+        <a className="btn" href="#contacto">{t.contactMe}</a>
+        <a className="icon-link" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+        <a className="icon-link" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+      </div>
+    </section>
   )
 }
 

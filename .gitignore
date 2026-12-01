@@ -27,3 +27,5 @@ dist-ssr
 .shots/
 .chrome-tmp/
 .preview.log
+
+__pycache__/
