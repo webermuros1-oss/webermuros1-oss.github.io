@@ -23,6 +23,10 @@ SOURCES = {
     "obd-dashboard": (os.path.join(ROOT, ".shots", "obd-dashboard.png"), False),
     "obd-live": (os.path.join(ROOT, ".shots", "obd-live.png"), False),
     "obd-dtc": (os.path.join(ROOT, ".shots", "obd-dtc.png"), False),
+    # Panel Titan Gym (frontal del equipo) sobre la Gym API simulada con datos ficticios.
+    "gym-panel": (os.path.join(ROOT, ".shots", "gym-dashboard.png"), False),
+    "gym-actividades": (os.path.join(ROOT, ".shots", "gym-actividades.png"), False),
+    "gym-socios": (os.path.join(ROOT, ".shots", "gym-usuarios.png"), False),
     "familia-panel": (os.path.join(ROOT, ".shots", "familia_panel.png"), False),
     "familia-incidencia": (os.path.join(ROOT, ".shots", "familia_incidencia.png"), False),
     "lumen-dashboard": (r"D:\lumen-cinema\docs\capturas\dashboard.png", False),

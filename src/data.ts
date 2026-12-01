@@ -139,9 +139,10 @@ export const projects: Project[] = [
     points: [
       { es: 'Capas controlador, servicio y repositorio con DTO y validación.', en: 'Controller, service and repository layers with DTOs and validation.' },
       { es: 'Reglas de negocio y manejo de errores centralizado.', en: 'Business rules and centralised error handling.' },
+      { es: 'La consume Titan Gym, el panel de recepción en React que hicimos en equipo (las capturas son de ese panel).', en: 'Consumed by Titan Gym, the React front-desk panel we built as a team (the screenshots show that panel).' },
     ],
     stack: ['Java 21', 'Spring Boot 3', 'Spring Data JPA', 'MySQL', 'Cloudinary', 'Lombok'],
-    images: [],
+    images: ['gym-panel', 'gym-actividades', 'gym-socios'],
     repo: GH + 'Gym',
   },
 ]
