@@ -303,3 +303,22 @@ html.calm .chart-layer { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .chart-layer { animation: none; transform: none; }
 }
+
+/* Alto contraste sobre el tema claro: todo negro con texto blanco, sin restos de papel. */
+html.contrast { --muted: #e6e6e6; }
+html.contrast .header { background: #000; border-bottom-color: #c8c8c8; }
+html.contrast .chart::after { background: none; }
+html.contrast .chart-layer > img { opacity: .35; filter: none; }
+html.contrast .route { stroke: rgba(255, 255, 255, .5); }
+html.contrast .ship-hull { fill: rgba(127, 243, 255, .2); stroke: #7ff3ff; }
+html.contrast .ship-vector, html.contrast .ship-wake { stroke: #7ff3ff; }
+html.contrast .port circle { stroke: #ffc06b; }
+html.contrast .port text { fill: #ffc06b; }
+html.contrast .chips li { background: #000; border-color: #c8c8c8; }
+html.contrast .media { background: #000; }
+html.contrast .btn, html.contrast .icon-link, html.contrast .tbtn, html.contrast .lang, html.contrast .access-btn, html.contrast .seg button { background: #000; color: #fff; border-color: #c8c8c8; }
+html.contrast .btn.primary, html.contrast .tbtn.main { background: var(--sea); border-color: var(--sea); color: #000; }
+html.contrast .seg button.on { background: #fff; color: #000; border-color: #fff; }
+html.contrast .access-panel { background: #000; border-color: #c8c8c8; }
+html.contrast .chart-caption { color: #e6e6e6; }
+html.contrast ::selection { background: #ffe14d; color: #000; }
