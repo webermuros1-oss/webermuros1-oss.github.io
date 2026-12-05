@@ -25,6 +25,26 @@ export const profile = {
 
 export const projects: Project[] = [
   {
+    id: 'atlantico',
+    title: 'Atlántico',
+    kind: { es: 'ERP y TPV full stack para restaurante', en: 'Full stack ERP and POS for restaurants' },
+    summary: {
+      es: 'Todo lo que necesita un restaurante en una sola app: sala y TPV, cocina en tiempo real, caja, facturas Verifactu, stock y compras, reservas web, APPCC, personal y finanzas. Demo pública con datos ficticios (propietaria@atlantico.test · atlantico2026; la primera visita tarda en despertar).',
+      en: 'Everything a restaurant needs in one app: floor and POS, real-time kitchen, till, Verifactu invoices, stock and purchasing, web bookings, food safety (HACCP), staff and finance. Public demo with fictitious data (propietaria@atlantico.test · atlantico2026; the first visit takes a moment to wake up).',
+    },
+    points: [
+      { es: 'API REST propia de 152 rutas con Fastify y zod sobre PostgreSQL (62 tablas); permisos por rol comprobados en el servidor.', en: 'Own 152-route REST API with Fastify and zod on PostgreSQL (62 tables); role permissions enforced on the server.' },
+      { es: 'Facturas encadenadas con huella SHA-256 y QR de Verifactu; cocina y sala sincronizadas en tiempo real (SSE).', en: 'Chained invoices with SHA-256 fingerprint and Verifactu QR; kitchen and floor synced in real time (SSE).' },
+      { es: 'TPV que sigue funcionando sin conexión: los pedidos quedan en cola y se envían al volver la red.', en: 'POS that keeps working offline: orders are queued and sent when the network comes back.' },
+      { es: 'Auditoría de seguridad: CSP, protección CSRF, límites de intentos, sesiones con huella y aislamiento entre locales probado ruta a ruta.', en: 'Security audit: CSP, CSRF protection, rate limits, hashed sessions and tenant isolation tested route by route.' },
+      { es: '134 tests de la API (100 % de las rutas), 21 pruebas end to end con Playwright y GitHub Actions; especificaciones con OpenSpec.', en: '134 API tests (100% of routes), 21 end-to-end tests with Playwright and GitHub Actions; specs with OpenSpec.' },
+    ],
+    stack: ['TypeScript', 'Node.js', 'Fastify', 'PostgreSQL', 'React 19', 'Vite', 'Tailwind', 'Vitest', 'Playwright', 'GitHub Actions', 'Render', 'OpenSpec'],
+    images: ['atlantico-panel', 'atlantico-sala', 'atlantico-cocina', 'atlantico-factura', 'atlantico-finanzas'],
+    demo: 'https://atlantico-demo.onrender.com',
+    privateCode: true,
+  },
+  {
     id: 'ponteben',
     title: 'PonteBen',
     kind: { es: 'Aplicación full stack en producción', en: 'Full stack app in production' },
@@ -58,23 +78,6 @@ export const projects: Project[] = [
     stack: ['Java 21', 'Spring Boot 4', 'Spring Security', 'MySQL', 'React 19', 'Vite', 'JUnit 5', 'Vitest'],
     images: ['lumen-dashboard', 'lumen-taquilla', 'lumen-caja'],
     repo: GH + 'lumen-cinema',
-  },
-  {
-    id: 'familia',
-    title: 'Familia Segura',
-    kind: { es: 'Plataforma con app Android', en: 'Platform with Android app' },
-    summary: {
-      es: 'Detecta cuándo una persona que vive sola deja de dar señales y avisa a su familia por niveles, con SOS y ubicación desde el móvil.',
-      en: 'Detects when someone who lives alone stops showing signs of activity and alerts their family step by step, with SOS and location from the phone.',
-    },
-    points: [
-      { es: 'Backend en arquitectura hexagonal con 8 módulos y tests de dominio.', en: 'Hexagonal-architecture backend with 8 modules and domain tests.' },
-      { es: 'Escalado por niveles con plazos (30, 30 y 60 minutos) y aceptación del aviso por un familiar.', en: 'Tiered escalation with timeouts (30, 30 and 60 minutes) and alert acceptance by a relative.' },
-      { es: 'App Android en Kotlin que envía el latido y el SOS; panel web para la familia.', en: 'Kotlin Android app that sends the heartbeat and SOS; web panel for the family.' },
-    ],
-    stack: ['Java 21', 'Spring Boot 4', 'Arquitectura hexagonal', 'React', 'Kotlin', 'Android', 'H2 / MySQL'],
-    images: ['familia-panel', 'familia-incidencia'],
-    privateCode: true,
   },
   {
     id: 'entrevista',
@@ -149,23 +152,6 @@ export const projects: Project[] = [
 
 export const games: Project[] = [
   {
-    id: 'abyss',
-    title: 'Project Abyss',
-    kind: { es: 'Videojuego 3D · Godot 4.6', en: '3D game · Godot 4.6' },
-    summary: {
-      es: 'Supervivencia y buceo en una isla del Atlántico: inmersiones con aire limitado, descompresión, un pecio y una cueva, pesca, fabricación y ciclo de día y tiempo.',
-      en: 'Survival and diving on an Atlantic island: air-limited dives, decompression, a shipwreck and a cave, fishing, crafting, and a day and weather cycle.',
-    },
-    points: [
-      { es: 'Fabricación y objetos definidos en JSON; desgaste y reparación de herramientas.', en: 'Crafting and items defined in JSON; tool wear and repair.' },
-      { es: 'Modelos y texturas generados por código (Blender con Python, NumPy) y recursos CC0.', en: 'Models and textures generated by code (Blender with Python, NumPy) and CC0 assets.' },
-      { es: '290 tests automáticos y banco de rendimiento.', en: '290 automated tests and a performance benchmark.' },
-    ],
-    stack: ['Godot 4.6', 'GDScript', 'Shaders', 'Blender + Python'],
-    images: ['abyss-isla', 'abyss-superficie', 'abyss-doradas', 'abyss-pecio'],
-    privateCode: true,
-  },
-  {
     id: 'meigas',
     title: 'Terra de Meigas',
     kind: { es: 'ARPG isométrico · Godot 4.6', en: 'Isometric ARPG · Godot 4.6' },
@@ -184,10 +170,10 @@ export const games: Project[] = [
 ]
 
 export const skills: { area: Text; items: string[] }[] = [
-  { area: { es: 'Backend', en: 'Backend' }, items: ['Java 21', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'Node.js', 'Express', 'API REST', 'Arquitectura hexagonal'] },
+  { area: { es: 'Backend', en: 'Backend' }, items: ['Java 21', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'Node.js', 'Express', 'API REST', 'Fastify', 'Arquitectura hexagonal'] },
   { area: { es: 'Datos', en: 'Data' }, items: ['Supabase', 'PostgreSQL', 'MySQL', 'Prisma', 'SQLite', 'Row Level Security'] },
   { area: { es: 'Frontend', en: 'Frontend' }, items: ['React 19', 'TypeScript', 'JavaScript', 'Vite', 'Tailwind', 'HTML5', 'CSS3', 'PWA', 'Electron'] },
-  { area: { es: 'Calidad', en: 'Quality' }, items: ['JUnit 5', 'Mockito', 'Vitest', 'TDD', 'SOLID', 'Code review'] },
+  { area: { es: 'Calidad', en: 'Quality' }, items: ['JUnit 5', 'Mockito', 'Vitest', 'Playwright', 'Tests end to end', 'TDD', 'SOLID', 'Code review', 'OpenSpec'] },
   { area: { es: 'Despliegue y servicios', en: 'Deployment and services' }, items: ['Render', 'Vercel', 'GitHub Actions', 'Cloudinary', 'Brevo', 'Web Push', 'Google OAuth', 'UptimeRobot'] },
   { area: { es: 'Herramientas', en: 'Tools' }, items: ['Git', 'Postman', 'IntelliJ IDEA', 'VS Code', 'Claude Code'] },
   { area: { es: 'Además', en: 'Also' }, items: ['Godot 4', 'Blender + Python', 'APIs de IA (Groq, Claude, Gemini)', 'Web Audio', 'Web Speech'] },
@@ -208,6 +194,7 @@ export const integrations: { group: Text; items: Integration[] }[] = [
       { name: 'Supabase', role: { es: 'PostgreSQL gestionado con Row Level Security', en: 'Managed PostgreSQL with Row Level Security' }, where: 'PonteBen' },
       { name: 'Prisma', role: { es: 'Modelos, migraciones y datos de prueba', en: 'Models, migrations and seed data' }, where: 'PonteBen' },
       { name: 'Spring Boot + MySQL', role: { es: 'APIs REST con JPA, seguridad y tests', en: 'REST APIs with JPA, security and tests' }, where: 'Lumen Cinema · Gym API' },
+      { name: 'Fastify + PostgreSQL', role: { es: 'API REST propia de 152 rutas con validación zod', en: 'Own 152-route REST API with zod validation' }, where: 'Atlántico' },
       { name: 'Cloudinary', role: { es: 'Subida y entrega de imágenes', en: 'Image upload and delivery' }, where: 'Gym API' },
     ],
   },
@@ -231,9 +218,9 @@ export const integrations: { group: Text; items: Integration[] }[] = [
   {
     group: { es: 'Despliegue', en: 'Deployment' },
     items: [
-      { name: 'Render', role: { es: 'API y web en producción', en: 'API and web in production' }, where: 'PonteBen' },
+      { name: 'Render', role: { es: 'API y web en producción', en: 'API and web in production' }, where: 'PonteBen · Atlántico' },
       { name: 'Vercel', role: { es: 'Frontends y demos con previsualización', en: 'Frontends and demos with previews' }, where: 'PonteBen · EntrevistaCV · AppParlare' },
-      { name: 'GitHub Actions + Pages', role: { es: 'Integración continua y publicación', en: 'Continuous integration and publishing' }, where: 'Terra de Meigas · este portafolio' },
+      { name: 'GitHub Actions + Pages', role: { es: 'Integración continua y publicación', en: 'Continuous integration and publishing' }, where: 'Atlántico · Terra de Meigas · este portafolio' },
       { name: 'Variables de entorno', role: { es: 'Claves y URLs por entorno, nunca en el código', en: 'Keys and URLs per environment, never in the code' }, where: 'PonteBen · todos' },
       { name: 'UptimeRobot', role: { es: 'Monitorización y servidor siempre despierto', en: 'Monitoring and keeping the server awake' }, where: 'PonteBen' },
     ],
