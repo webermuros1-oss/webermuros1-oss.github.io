@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abriendo la demo…</title>
+<style>
+  :root { --bg: #f2eee3; --text: #12263d; --muted: #5b6878; --sea: #1f6f8b; --brass: #a9501a; --line: #d9d1bf;
+    --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+  main { max-width: 520px; text-align: center; }
+  .kind { font: 500 .74rem var(--mono); color: var(--brass); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { margin: 0 0 14px; font-size: 2rem; }
+  p { color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
+  .sonar { position: relative; width: 84px; height: 84px; margin: 26px auto; }
+  .sonar i { position: absolute; inset: 0; border: 2px solid var(--sea); border-radius: 50%; opacity: 0; animation: eco 2.4s ease-out infinite; }
+  .sonar i:nth-child(2) { animation-delay: .8s; } .sonar i:nth-child(3) { animation-delay: 1.6s; }
+  .sonar b { position: absolute; inset: 34px; border-radius: 50%; background: var(--sea); }
+  @keyframes eco { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 6px; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--sea); transition: width 1s linear; }
+  .time { font: .8rem var(--mono); color: var(--muted); }
+  .cred { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fbf9f3; font: .85rem var(--mono); color: var(--text); }
+  a { color: var(--sea); }
+  .ok .sonar i { animation: none; } .ok .sonar b { inset: 20px; }
+  @media (prefers-reduced-motion: reduce) { .sonar i { animation: none; opacity: .4; } .bar span { transition: none; } }
+</style>
+</head>
+<body>
+<main id="m">
+  <p class="kind" id="kind"></p>
+  <h1 id="h"></h1>
+  <div class="sonar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <p id="msg"></p>
+  <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+  <p class="time" id="time" aria-live="polite"></p>
+  <div class="cred" id="cred"></div>
+  <p id="skip"></p>
+</main>
+<script>
+  // Solo apps conocidas: nunca se redirige a una dirección que venga en el enlace.
+  const APPS = {
+    atlantico: { nombre: 'Atlántico', url: 'https://atlantico-demo.onrender.com', salud: 'https://atlantico-demo.onrender.com/api/salud',
+      cred: 'propietaria@atlantico.test · atlantico2026' },
+  };
+  const q = new URLSearchParams(location.search);
+  const app = APPS[q.get('app')] || APPS.atlantico;
+  const en = q.get('lang') === 'en';
+  const T = en ? {
+    kind: 'Live demo', title: 'Waking up ' + app.nombre + '…',
+    msg: 'The demo runs on a free server that sleeps when nobody uses it. It usually takes 30 to 60 seconds to start; this page opens it by itself as soon as it is ready.',
+    cred: 'Sign in with', s: 's', ready: 'Ready! Opening…', skip: 'Open it now anyway', slow: 'It is taking longer than usual. You can wait or ',
+  } : {
+    kind: 'Demo en vivo', title: 'Despertando ' + app.nombre + '…',
+    msg: 'La demo está en un servidor gratuito que se duerme cuando nadie la usa. Suele tardar entre 30 y 60 segundos en arrancar; esta página la abre sola en cuanto esté lista.',
+    cred: 'Entra con', s: ' s', ready: '¡Lista! Abriendo…', skip: 'Abrirla ya de todas formas', slow: 'Está tardando más de lo normal. Puedes esperar o ',
+  };
+  document.documentElement.lang = en ? 'en' : 'es';
+  document.title = T.title;
+  kind.textContent = T.kind; h.textContent = T.title; msg.textContent = T.msg;
+  cred.textContent = T.cred + ': ' + app.cred;
+  const link = () => '<a href="' + app.url + '">' + T.skip + '</a>';
+  skip.innerHTML = link();
+
+  const t0 = Date.now();
+  let listo = false;
+  const tic = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    time.textContent = s + T.s;
+    bar.style.width = Math.min(95, s / 60 * 100) + '%';
+    if (s === 90) skip.innerHTML = T.slow + link().replace(T.skip, T.skip.toLowerCase());
+  }, 1000);
+
+  async function probar() {
+    if (listo) return;
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(app.salud, { cache: 'no-store', signal: ctl.signal });
+      if (r.ok && (await r.json()).ok) return abrir();
+    } catch {}
+    setTimeout(probar, 2500);
+  }
+  function abrir() {
+    listo = true; clearInterval(tic);
+    m.classList.add('ok'); h.textContent = T.ready; bar.style.width = '100%';
+    setTimeout(() => location.replace(app.url), 600);
+  }
+  probar();
+</script>
+</body>
+</html>

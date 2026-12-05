@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Access from './Access'
-import { profile, type Lang } from './data'
+import { profile, projects, type Lang } from './data'
 import { initialLang, strings, type Strings } from './i18n'
 import { TextPage } from './Sections'
 
@@ -15,6 +15,12 @@ const YEAR = new Date().getFullYear()
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const t = strings[lang]
+
+  // Las demos en servidores gratuitos tardan en despertar: se les da un toque al abrir el portafolio,
+  // y así, cuando alguien pulsa «Demo», casi siempre ya están listas.
+  useEffect(() => {
+    for (const p of projects) if (p.wake && p.demo) fetch(`${p.demo}/api/salud`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang

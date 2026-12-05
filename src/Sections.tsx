@@ -149,7 +149,7 @@ export function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: 
           {p.stack.map((s) => <li key={s}>{s}</li>)}
         </ul>
         <div className="links">
-          {p.demo && <a className="btn primary small" href={p.demo} target="_blank" rel="noreferrer">{t.demo} ↗</a>}
+          {p.demo && <a className="btn primary small" href={p.wake ? `/demo.html?app=${p.wake}&lang=${lang}` : p.demo} target="_blank" rel="noreferrer">{t.demo} ↗</a>}
           {p.repo && <a className="btn small" href={p.repo} target="_blank" rel="noreferrer"><GitHubIcon /> {t.code}</a>}
           {p.privateCode && <span className="private">{t.privateCode} · {t.privateHint}</span>}
         </div>
