@@ -44,7 +44,7 @@
   // Solo apps conocidas: nunca se redirige a una dirección que venga en el enlace.
   const APPS = {
     atlantico: { nombre: 'Atlántico', url: 'https://atlantico-demo.onrender.com', salud: 'https://atlantico-demo.onrender.com/api/salud',
-      cred: 'propietaria@atlantico.test · atlantico2026' },
+      cred: { es: 'Propietaria · Encargada · Camarero · Cocina · Contable', en: 'Owner · Manager · Waiter · Kitchen · Accountant' } },
   };
   const q = new URLSearchParams(location.search);
   const app = APPS[q.get('app')] || APPS.atlantico;
@@ -52,16 +52,16 @@
   const T = en ? {
     kind: 'Live demo', title: 'Waking up ' + app.nombre + '…',
     msg: 'The demo runs on a free server that sleeps when nobody uses it. It usually takes 30 to 60 seconds to start; this page opens it by itself as soon as it is ready.',
-    cred: 'Sign in with', s: 's', ready: 'Ready! Opening…', skip: 'Open it now anyway', slow: 'It is taking longer than usual. You can wait or ',
+    cred: 'No password needed, sign in with one click as', s: 's', ready: 'Ready! Opening…', skip: 'Open it now anyway', slow: 'It is taking longer than usual. You can wait or ',
   } : {
     kind: 'Demo en vivo', title: 'Despertando ' + app.nombre + '…',
     msg: 'La demo está en un servidor gratuito que se duerme cuando nadie la usa. Suele tardar entre 30 y 60 segundos en arrancar; esta página la abre sola en cuanto esté lista.',
-    cred: 'Entra con', s: ' s', ready: '¡Lista! Abriendo…', skip: 'Abrirla ya de todas formas', slow: 'Está tardando más de lo normal. Puedes esperar o ',
+    cred: 'Sin contraseña: entra con un clic como', s: ' s', ready: '¡Lista! Abriendo…', skip: 'Abrirla ya de todas formas', slow: 'Está tardando más de lo normal. Puedes esperar o ',
   };
   document.documentElement.lang = en ? 'en' : 'es';
   document.title = T.title;
   kind.textContent = T.kind; h.textContent = T.title; msg.textContent = T.msg;
-  cred.textContent = T.cred + ': ' + app.cred;
+  cred.textContent = T.cred + ' ' + (en ? app.cred.en : app.cred.es);
   const link = () => '<a href="' + app.url + '">' + T.skip + '</a>';
   skip.innerHTML = link();
 

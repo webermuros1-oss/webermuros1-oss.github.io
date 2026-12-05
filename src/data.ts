@@ -31,8 +31,8 @@ export const projects: Project[] = [
     title: 'Atlántico',
     kind: { es: 'ERP y TPV full stack para restaurante', en: 'Full stack ERP and POS for restaurants' },
     summary: {
-      es: 'Todo lo que necesita un restaurante en una sola app: sala y TPV, cocina en tiempo real, caja, facturas Verifactu, stock y compras, reservas web, APPCC, personal y finanzas. Demo pública con datos ficticios (propietaria@atlantico.test · atlantico2026).',
-      en: 'Everything a restaurant needs in one app: floor and POS, real-time kitchen, till, Verifactu invoices, stock and purchasing, web bookings, food safety (HACCP), staff and finance. Public demo with fictitious data (propietaria@atlantico.test · atlantico2026).',
+      es: 'Todo lo que necesita un restaurante en una sola app: sala y TPV, cocina en tiempo real, caja, facturas Verifactu, stock y compras, reservas web, APPCC, personal y finanzas. Demo pública con datos ficticios: se entra con un clic como propietaria, encargada, camarero, cocina o contable.',
+      en: 'Everything a restaurant needs in one app: floor and POS, real-time kitchen, till, Verifactu invoices, stock and purchasing, web bookings, food safety (HACCP), staff and finance. Public demo with fictitious data: sign in with one click as owner, manager, waiter, kitchen or accountant.',
     },
     points: [
       { es: 'API REST propia de 152 rutas con Fastify y zod sobre PostgreSQL (62 tablas); permisos por rol comprobados en el servidor.', en: 'Own 152-route REST API with Fastify and zod on PostgreSQL (62 tables); role permissions enforced on the server.' },
