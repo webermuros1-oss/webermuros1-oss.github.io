@@ -58,6 +58,10 @@ const es = {
   copied: 'Copiado',
   footer: 'Hecha con React, TypeScript, Vite y Claude Code. De fondo, la ría de Muros (relieve: AWS Terrain Tiles).',
   gallery: 'Imagen',
+  enlarge: 'Ver en grande',
+  close: 'Cerrar',
+  prev: 'Anterior',
+  next: 'Siguiente',
   switchLang: 'EN',
   switchLangLabel: 'Switch to English',
 }
@@ -122,6 +126,10 @@ const en: Strings = {
   copied: 'Copied',
   footer: 'Built with React, TypeScript, Vite and Claude Code. In the background, the Muros estuary (relief: AWS Terrain Tiles).',
   gallery: 'Image',
+  enlarge: 'View full size',
+  close: 'Close',
+  prev: 'Previous',
+  next: 'Next',
   switchLang: 'ES',
   switchLangLabel: 'Cambiar a español',
 }

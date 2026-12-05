@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { games, integrations, profile, projects, skills, type Lang, type Project } from './data'
 import type { Strings } from './i18n'
 
@@ -92,13 +93,28 @@ export function Roots({ t }: { t: Strings }) {
 
 export function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: Lang; t: Strings; featured?: boolean; wide?: boolean }) {
   const [shown, setShown] = useState(0)
+  const [big, setBig] = useState(false)
+  const n = p.images.length
+  useEffect(() => {
+    if (!big) return
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBig(false)
+      if (e.key === 'ArrowRight') setShown((i) => (i + 1) % n)
+      if (e.key === 'ArrowLeft') setShown((i) => (i - 1 + n) % n)
+    }
+    document.addEventListener('keydown', key)
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = '' }
+  }, [big, n])
   const hasMedia = p.images.length > 0
   const cls = 'card' + (featured && hasMedia ? ' featured' : '') + (wide || (featured && !hasMedia) ? ' wide' : '') + (hasMedia ? '' : ' text-only')
   return (
     <article className={cls} id={`p-${p.id}`}>
       {hasMedia && (
         <div className="media">
-          <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
+          <button className="enlarge" onClick={() => setBig(true)} aria-label={`${t.enlarge}: ${p.title} — ${t.gallery} ${shown + 1}`} title={t.enlarge}>
+            <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} loading="lazy" width={1200} height={750} />
+          </button>
           {p.images.length > 1 && (
             <div className="thumbs">
               {p.images.map((img, i) => (
@@ -109,6 +125,18 @@ export function ProjectCard({ p, lang, t, featured, wide }: { p: Project; lang: 
             </div>
           )}
         </div>
+      )}
+      {big && createPortal(
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={p.title} onClick={() => setBig(false)}>
+          <img src={`/img/${p.images[shown]}.webp`} alt={`${p.title} — ${t.gallery} ${shown + 1}`} onClick={(e) => e.stopPropagation()} />
+          <button className="lb-close" onClick={() => setBig(false)} aria-label={t.close} autoFocus>✕</button>
+          {n > 1 && <>
+            <button className="lb-nav lb-prev" onClick={(e) => { e.stopPropagation(); setShown((shown - 1 + n) % n) }} aria-label={t.prev}>‹</button>
+            <button className="lb-nav lb-next" onClick={(e) => { e.stopPropagation(); setShown((shown + 1) % n) }} aria-label={t.next}>›</button>
+            <span className="lb-count">{shown + 1} / {n}</span>
+          </>}
+        </div>,
+        document.body,
       )}
       <div className="body">
         <p className="kind">{p.kind[lang]}</p>
